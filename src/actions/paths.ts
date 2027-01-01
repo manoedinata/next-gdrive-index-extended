@@ -2,7 +2,7 @@
 
 import { type ActionResponseSchema } from "~/types";
 
-import { encryptionService, gdrive } from "~/lib/utils.server";
+import { encryptionService, gdrive, getDecryptedDriveConfig, withServerCache } from "~/lib/utils.server";
 
 import config from "config";
 
@@ -13,27 +13,38 @@ import config from "config";
  * @returns {string} - The file path.
  */
 export async function GetFilePaths(fileName: string, parentId?: string): Promise<ActionResponseSchema<string>> {
-  const decryptedRootId = await encryptionService.decrypt(config.apiConfig.rootFolder);
-  if (!decryptedRootId)
-    return { success: false, message: "Failed to decrypt root folder ID", error: "Failed to decrypt root folder ID" };
+  return withServerCache(
+    `file-paths:${fileName}:${parentId ?? ""}`,
+    async () => {
+      const { rootFolderId: decryptedRootId } = await getDecryptedDriveConfig();
+      if (!decryptedRootId)
+        return {
+          success: false,
+          message: "Failed to decrypt root folder ID",
+          error: "Failed to decrypt root folder ID",
+        };
 
-  const paths: string[] = [fileName];
-  let parentIdTemp = parentId;
-  while (parentIdTemp) {
-    if (parentIdTemp === decryptedRootId) break;
+      const paths: string[] = [fileName];
+      let parentIdTemp = parentId;
+      while (parentIdTemp) {
+        if (parentIdTemp === decryptedRootId) break;
 
-    const { data } = await gdrive.files.get({
-      fileId: parentIdTemp,
-      fields: "id,name,parents",
-      supportsAllDrives: config.apiConfig.isTeamDrive,
-    });
-    if (!data.name) break;
+        const { data } = await gdrive.files.get({
+          fileId: parentIdTemp,
+          fields: "id,name,parents",
+          supportsAllDrives: config.apiConfig.isTeamDrive,
+        });
+        if (!data.name) break;
 
-    paths.unshift(data.name);
-    parentIdTemp = data.parents?.[0];
-  }
+        paths.unshift(data.name);
+        parentIdTemp = data.parents?.[0];
+      }
 
-  return { success: true, message: "File paths retrieved", data: paths.join("/") };
+      return { success: true, message: "File paths retrieved", data: paths.join("/") };
+    },
+    60_000,
+    (res) => res.success,
+  );
 }
 
 type PathFetch = {
@@ -53,108 +64,101 @@ type PathFetch = {
 export async function ValidatePaths(
   paths: string[],
 ): Promise<ActionResponseSchema<{ id: string; path: string; mimeType: string }[]>> {
-  const isSharedDrive = !!(config.apiConfig.isTeamDrive && config.apiConfig.sharedDrive);
-  const decryptedRootId = await encryptionService.decrypt(config.apiConfig.rootFolder);
-  const decryptedSharedDrive = isSharedDrive
-    ? await encryptionService.decrypt(config.apiConfig.sharedDrive!)
-    : undefined;
+  const cacheKey = `validate-paths:${paths.join("/")}`;
 
-  const promises: Promise<PathFetch | null>[] = [];
-  for (const [index, path] of paths.entries()) {
-    const list = gdrive.files
-      .list({
-        q: `name = '${decodeURIComponent(path)}' and trashed = false`,
-        fields: "files(id, name, mimeType, parents)",
-        ...(decryptedSharedDrive && {
-          supportsAllDrives: true,
-          includeItemsFromAllDrives: true,
-          driveId: decryptedSharedDrive,
-          corpora: "drive",
-        }),
-      })
-      .then(({ data }) => {
-        if (!data.files?.length) return null;
+  return withServerCache(
+    cacheKey,
+    async () => {
+      const { rootFolderId: decryptedRootId, sharedDriveId: decryptedSharedDrive } = await getDecryptedDriveConfig();
 
-        const object: PathFetch = {
-          index,
-          path,
-          data: data.files.map((file) => ({
-            id: file.id!,
-            parents: file.parents?.[0],
-            mimeType: file.mimeType!,
-          })),
+      const promises: Promise<PathFetch | null>[] = paths.map((path, index) =>
+        gdrive.files
+          .list({
+            q: `name = '${decodeURIComponent(path)}' and trashed = false`,
+            fields: "files(id, name, mimeType, parents)",
+            ...(decryptedSharedDrive && {
+              supportsAllDrives: true,
+              includeItemsFromAllDrives: true,
+              driveId: decryptedSharedDrive,
+              corpora: "drive",
+            }),
+          })
+          .then(({ data }) => {
+            if (!data.files?.length) return null;
+
+            return {
+              index,
+              path,
+              data: data.files.map((file) => ({
+                id: file.id!,
+                parents: file.parents?.[0],
+                mimeType: file.mimeType!,
+              })),
+            };
+          }),
+      );
+
+      const pathData = await Promise.all(promises);
+
+      const invalidPathIndex = pathData.findIndex((path) => !path);
+      if (invalidPathIndex !== -1)
+        return {
+          success: false,
+          message: "Invalid path",
+          error: `Failed to find path: ${paths[invalidPathIndex]}`,
         };
-        return object;
-      });
-    promises.push(list);
-  }
+      const filteredPathData = pathData.filter((path): path is PathFetch => path !== null);
 
-  const pathData = await Promise.all(promises);
+      let isValid = true;
+      let invalidPath: string | undefined;
+      const validatedPaths: PathFetch[] = [];
 
-  // Try to find index of invalid path (null value from promise)
-  // If found, return error message
-  const invalidPathIndex = pathData.findIndex((path) => !path);
-  if (invalidPathIndex !== -1)
-    return {
-      success: false,
-      message: "Invalid path",
-      error: `Failed to find path: ${paths[invalidPathIndex]}`,
-    };
-  const filteredPathData = pathData.filter((path) => path) as PathFetch[];
+      for (const path of filteredPathData) {
+        if (!isValid) break;
+        if (!path.data.length) {
+          isValid = false;
+          invalidPath = path.path;
+          break;
+        }
 
-  // Validate each path
-  let isValid = true;
-  let invalidPath: string | undefined;
-  const validatedPaths: PathFetch[] = [];
-
-  for (const path of filteredPathData) {
-    if (!isValid) break;
-    if (!path.data.length) {
-      isValid = false;
-      invalidPath = path.path;
-      break;
-    }
-
-    /**
-     * Check for current path index
-     * If it's 0 / the first path, make sure the parent is the root folder
-     * If it's not, make sure the parent is the previous path's ID
-     */
-    for (const item of path.data) {
-      if (path.index === 0) {
-        if (item.parents !== decryptedRootId && item.parents !== decryptedSharedDrive) break;
-        validatedPaths.push(path);
-      } else {
-        const previousPath = validatedPaths[path.index - 1];
-        if (!previousPath) break;
-        if (item.parents !== previousPath.data?.[0]?.id) break;
-        validatedPaths.push(path);
+        for (const item of path.data) {
+          if (path.index === 0) {
+            if (item.parents !== decryptedRootId && item.parents !== decryptedSharedDrive) break;
+            validatedPaths.push(path);
+          } else {
+            const previousPath = validatedPaths[path.index - 1];
+            if (!previousPath) break;
+            if (item.parents !== previousPath.data?.[0]?.id) break;
+            validatedPaths.push(path);
+          }
+        }
       }
-    }
-  }
-  if (validatedPaths.length !== filteredPathData.length) {
-    isValid = false;
-    invalidPath = filteredPathData[validatedPaths.length]?.path;
-  }
-  if (!isValid)
-    return {
-      success: false,
-      message: "Invalid path",
-      error: invalidPath ? `Failed to validate path: ${invalidPath}` : "Failed when validating paths",
-    };
+      if (validatedPaths.length !== filteredPathData.length) {
+        isValid = false;
+        invalidPath = filteredPathData[validatedPaths.length]?.path;
+      }
+      if (!isValid)
+        return {
+          success: false,
+          message: "Invalid path",
+          error: invalidPath ? `Failed to validate path: ${invalidPath}` : "Failed when validating paths",
+        };
 
-  const response: { path: string; id: string; mimeType: string }[] = [];
-  for (const item of validatedPaths) {
-    response.push({
-      id: await encryptionService.encrypt(item.data[0]?.id ?? ""),
-      path: decodeURIComponent(item.path),
-      mimeType: item.data[0]?.mimeType ?? "",
-    });
-  }
+      const response = await Promise.all(
+        validatedPaths.map(async (item) => ({
+          id: await encryptionService.encrypt(item.data[0]?.id ?? ""),
+          path: decodeURIComponent(item.path),
+          mimeType: item.data[0]?.mimeType ?? "",
+        })),
+      );
 
-  return {
-    success: true,
-    message: "Paths validated",
-    data: response,
-  };
+      return {
+        success: true,
+        message: "Paths validated",
+        data: response,
+      };
+    },
+    60_000,
+    (res) => res.success,
+  );
 }

@@ -4,7 +4,7 @@ import { AsyncUnzipInflate, Unzip } from "fflate";
 import { useEffect, useRef, useState } from "react";
 import { type z } from "zod";
 
-import { Status } from "~/components/global";
+import Status from "~/components/global/Status";
 import { PageLoader } from "~/components/layout";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";

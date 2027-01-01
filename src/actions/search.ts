@@ -3,7 +3,7 @@
 import { type z } from "zod";
 import { type ActionResponseSchema } from "~/types";
 
-import { encryptionService, gdrive } from "~/lib/utils.server";
+import { encryptionService, gdrive, getDecryptedDriveConfig } from "~/lib/utils.server";
 
 import { Schema_File } from "~/types/schema";
 
@@ -12,10 +12,7 @@ import config from "config";
 import { GetFilePaths } from "./paths";
 
 export async function SearchFiles(query: string): Promise<ActionResponseSchema<z.infer<typeof Schema_File>[]>> {
-  const isSharedDrive = !!(config.apiConfig.isTeamDrive && config.apiConfig.sharedDrive);
-  const decryptedSharedDrive = isSharedDrive
-    ? await encryptionService.decrypt(config.apiConfig.sharedDrive!)
-    : undefined;
+  const { sharedDriveId: decryptedSharedDrive } = await getDecryptedDriveConfig();
 
   const filterName = config.apiConfig.hiddenFiles.map((item) => `not name = '${item}'`).join(" and ");
   const filterQuery: string = [...config.apiConfig.defaultQuery, `name contains '${query}'`, filterName].join(" and ");
@@ -39,34 +36,40 @@ export async function SearchFiles(query: string): Promise<ActionResponseSchema<z
       data: [],
     };
 
-  const files: z.infer<typeof Schema_File>[] = [];
-  for (const file of data.files) {
-    files.push({
-      encryptedId: await encryptionService.encrypt(file.id!),
-      encryptedWebContentLink: file.webContentLink ? await encryptionService.encrypt(file.webContentLink) : undefined,
-      name: file.name!,
-      mimeType: file.mimeType!,
-      trashed: file.trashed ?? false,
-      modifiedTime: new Date(file.modifiedTime!).toLocaleDateString(),
-      fileExtension: file.fileExtension ?? undefined,
-      size: file.size ? Number(file.size) : undefined,
-      thumbnailLink: file.thumbnailLink ?? undefined,
-      imageMediaMetadata: file.imageMediaMetadata
-        ? {
-            width: Number(file.imageMediaMetadata.width),
-            height: Number(file.imageMediaMetadata.height),
-            rotation: Number(file.imageMediaMetadata.rotation ?? 0),
-          }
-        : undefined,
-      videoMediaMetadata: file.videoMediaMetadata
-        ? {
-            durationMillis: Number(file.videoMediaMetadata.durationMillis),
-            height: Number(file.videoMediaMetadata.height),
-            width: Number(file.videoMediaMetadata.width),
-          }
-        : undefined,
-    });
-  }
+  const files = await Promise.all(
+    data.files.map(async (file) => {
+      const [encryptedId, encryptedWebContentLink] = await Promise.all([
+        encryptionService.encrypt(file.id!),
+        file.webContentLink ? encryptionService.encrypt(file.webContentLink) : Promise.resolve(undefined),
+      ]);
+
+      return {
+        encryptedId,
+        encryptedWebContentLink,
+        name: file.name!,
+        mimeType: file.mimeType!,
+        trashed: file.trashed ?? false,
+        modifiedTime: new Date(file.modifiedTime!).toLocaleDateString(),
+        fileExtension: file.fileExtension ?? undefined,
+        size: file.size ? Number(file.size) : undefined,
+        thumbnailLink: file.thumbnailLink ?? undefined,
+        imageMediaMetadata: file.imageMediaMetadata
+          ? {
+              width: Number(file.imageMediaMetadata.width),
+              height: Number(file.imageMediaMetadata.height),
+              rotation: Number(file.imageMediaMetadata.rotation ?? 0),
+            }
+          : undefined,
+        videoMediaMetadata: file.videoMediaMetadata
+          ? {
+              durationMillis: Number(file.videoMediaMetadata.durationMillis),
+              height: Number(file.videoMediaMetadata.height),
+              width: Number(file.videoMediaMetadata.width),
+            }
+          : undefined,
+      };
+    }),
+  );
 
   const parsed = Schema_File.array().safeParse(files);
   if (!parsed.success)

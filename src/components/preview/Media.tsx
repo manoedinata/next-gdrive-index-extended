@@ -29,7 +29,8 @@ import { PageLoader } from "~/components/layout";
 import Icon from "~/components/ui/icon";
 
 import useLoading from "~/hooks/useLoading";
-import { MediaPlayerIcons, getPreviewIcon } from "~/lib/previewHelper";
+import { MediaPlayerIcons } from "~/lib/mediaPlayerIcons";
+import { getPreviewIcon } from "~/lib/previewHelper";
 import { cn, formatDate } from "~/lib/utils";
 
 import { type Schema_File } from "~/types/schema";

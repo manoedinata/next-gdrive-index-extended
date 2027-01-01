@@ -1,12 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 
-import { Markdown } from "~/components/global";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Skeleton } from "~/components/ui/skeleton";
 
 import { cn } from "~/lib/utils";
+
+const Markdown = dynamic(() => import("~/components/global/Markdown"), {
+  loading: () => <Skeleton className='my-3 h-32 w-full rounded-lg' />,
+});
 
 type Props = {
   content: string;

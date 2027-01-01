@@ -6,7 +6,7 @@ import { COOKIES_NAME, COOKIES_OPTIONS } from "~/constant";
 import { type ActionResponseSchema } from "~/types";
 
 import { toUrlPath } from "~/lib/utils";
-import { encryptionService, gdriveNoCache } from "~/lib/utils.server";
+import { encryptionService, gdriveNoCache, getDecryptedDriveConfig } from "~/lib/utils.server";
 
 import config from "config";
 
@@ -121,20 +121,16 @@ export async function CheckPagePassword(
     id: string;
   }[],
 ): Promise<ActionResponseSchema> {
-  const isSharedDrive = !!(config.apiConfig.isTeamDrive && config.apiConfig.sharedDrive);
-  const decryptedRootId = await encryptionService.decrypt(config.apiConfig.rootFolder);
-  const decryptedSharedDrive = isSharedDrive
-    ? await encryptionService.decrypt(config.apiConfig.sharedDrive!)
-    : undefined;
+  const { rootFolderId: decryptedRootId, sharedDriveId: decryptedSharedDrive } = await getDecryptedDriveConfig();
 
-  const pathsArray = paths;
-
-  const folderIds: string[] = [];
-  for (const path of pathsArray) {
-    const decryptedId = await encryptionService.decrypt(path.id);
-    if (decryptedId === decryptedRootId) continue;
-    folderIds.push(decryptedId);
-  }
+  const decryptedIds = await Promise.all(paths.map((path) => encryptionService.decrypt(path.id)));
+  const folderIds = decryptedIds.filter((decryptedId) => decryptedId !== decryptedRootId);
+  if (!folderIds.length)
+    return {
+      success: true,
+      message: `No password file found on current path (${toUrlPath(paths)})`,
+      data: undefined,
+    };
 
   const filterQuery: string = [
     `name = '${config.apiConfig.specialFile.password}'`,
@@ -185,17 +181,19 @@ export async function CheckPagePassword(
       error: `Please enter password for '${currentFolderPath}'`,
     };
 
-  const savedPasswordValue = await encryptionService.decrypt(currentFolderPassword);
-  const { data: passwordFile } = await gdriveNoCache.files.get(
-    {
-      fileId: protectedFolderPassword.id!,
-      alt: "media",
-      supportsAllDrives: config.apiConfig.isTeamDrive,
-    },
-    {
-      responseType: "text",
-    },
-  );
+  const [savedPasswordValue, { data: passwordFile }] = await Promise.all([
+    encryptionService.decrypt(currentFolderPassword),
+    gdriveNoCache.files.get(
+      {
+        fileId: protectedFolderPassword.id!,
+        alt: "media",
+        supportsAllDrives: config.apiConfig.isTeamDrive,
+      },
+      {
+        responseType: "text",
+      },
+    ),
+  ]);
   if (!passwordFile)
     return {
       success: false,

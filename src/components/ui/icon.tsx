@@ -1,21 +1,21 @@
 "use client";
 
-import { type LucideProps, icons } from "lucide-react";
+import { type LucideProps } from "lucide-react";
 
+import { type IconName, IconNamesArray, appIcons } from "~/lib/icons";
 import { cn } from "~/lib/utils";
 
-export type IconName = keyof typeof icons;
-export const IconNamesArray = Object.keys(icons) as [IconName, ...IconName[]];
+export { type IconName, IconNamesArray };
 
 type Props = {
-  name: keyof typeof icons;
+  name: IconName;
   className?: string;
   hideWrapper?: true;
   wrapperProps?: React.HTMLAttributes<HTMLSpanElement>;
 } & LucideProps;
 
 export default function Icon({ name, className, hideWrapper, wrapperProps, ...props }: Props) {
-  const LucideIcon = icons[name];
+  const LucideIcon = appIcons[name] ?? appIcons.File;
   const { className: wrapperClassName, ...restWrapperProps } = wrapperProps ?? {};
 
   if (hideWrapper) {

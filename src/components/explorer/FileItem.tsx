@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { type z } from "zod";
 
@@ -30,7 +30,7 @@ type Props = {
   data: z.infer<typeof Schema_File>;
   layout: TLayout;
 };
-export default function FileItem({ data, layout }: Props) {
+function FileItem({ data, layout }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const filePath = useMemo<string>(() => {
@@ -43,12 +43,10 @@ export default function FileItem({ data, layout }: Props) {
 
   const useThumbnail = useMemo<boolean>(
     () => !!(data.thumbnailLink && (data.mimeType.includes("image") || data.mimeType.includes("video"))),
-    [data],
+    [data.mimeType, data.thumbnailLink],
   );
-  // Using proxied URL to avoid CORS issues
-  // Also using state to load smaller thumbnail first
-  const [thumbnailUrl, setThumbnailUrl] = useState<string>(`/api/thumb/${data.encryptedId}?size=2`);
-  const [thumbnailLoading, setThumbnailLoading] = useState<boolean>(true);
+  const thumbnailUrl = `/api/thumb/${data.encryptedId}?size=384`;
+  const [thumbnailLoaded, setThumbnailLoaded] = useState<boolean>(false);
 
   // Unused for now
   // Might be added on next version (?)
@@ -144,7 +142,10 @@ export default function FileItem({ data, layout }: Props) {
                 <>
                   <img
                     src={thumbnailUrl}
-                    alt={data.name}
+                    alt=''
+                    aria-hidden='true'
+                    loading='lazy'
+                    decoding='async'
                     className={cn(
                       "absolute -z-0 h-24 w-full shrink-0 grow-0 object-cover object-center opacity-50 blur-sm mobile:h-28 tablet:h-32",
                       layout === "list" && "h-20 mobile:h-24 tablet:h-28",
@@ -153,16 +154,13 @@ export default function FileItem({ data, layout }: Props) {
                   <img
                     src={thumbnailUrl}
                     alt={data.name}
-                    onLoad={() => {
-                      if (thumbnailUrl.endsWith("?size=2")) {
-                        setThumbnailUrl(`/api/thumb/${data.encryptedId}`);
-                        setThumbnailLoading(false);
-                      }
-                    }}
+                    loading='lazy'
+                    decoding='async'
+                    onLoad={() => setThumbnailLoaded(true)}
                     className={cn(
-                      "relative z-0 h-24 w-full shrink-0 grow-0 object-contain object-center transition duration-500 ease-in-out group-hover:scale-105 mobile:h-28 tablet:h-32",
+                      "relative z-0 h-24 w-full shrink-0 grow-0 object-contain object-center transition duration-300 ease-in-out group-hover:scale-105 mobile:h-28 tablet:h-32",
                       layout === "list" && "h-20 mobile:h-24 tablet:h-28",
-                      thumbnailLoading ? "blur-lg" : "blur-0",
+                      thumbnailLoaded ? "opacity-100" : "opacity-0",
                     )}
                   />
 
@@ -351,3 +349,5 @@ export default function FileItem({ data, layout }: Props) {
     </>
   );
 }
+
+export default memo(FileItem);

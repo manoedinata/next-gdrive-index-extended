@@ -9,15 +9,11 @@ import { type z } from "zod";
 
 
 import { FileItem } from "~/components/explorer";
-import { Status } from "~/components/global";
-import { PageLoader } from "~/components/layout";
+import Status from "~/components/global/Status";
 import { Button, LoadingButton } from "~/components/ui/button";
 import Icon from "~/components/ui/icon";
 
-
-
 import { useLayout } from "~/context/layoutContext";
-import useLoading from "~/hooks/useLoading";
 import { cn } from "~/lib/utils";
 
 
@@ -41,7 +37,6 @@ type Props = {
 };
 export default function FileExplorerLayout({ encryptedId, files, nextPageToken, showBackButton }: Props) {
   const { layout, isPending } = useLayout();
-  const loading = useLoading();
   const pathname = usePathname();
   const prevPath = useMemo<string>(() => {
     const path = pathname.split("/").slice(0, -1).join("/").replace(/\/+/g, "/");
@@ -75,12 +70,14 @@ export default function FileExplorerLayout({ encryptedId, files, nextPageToken, 
     }
   };
 
-  if (loading || isPending) return <PageLoader message='Loading files...' />;
-
   return (
     <section
       slot='explorer'
-      className={cn("mx-auto w-full max-w-screen-desktop", "flex flex-grow-0 flex-col gap-4 px-2 py-4")}
+      className={cn(
+        "mx-auto w-full max-w-screen-desktop",
+        "flex flex-grow-0 flex-col gap-4 px-2 py-4 transition-opacity",
+        isPending && "opacity-60",
+      )}
     >
       {showBackButton && (
         <Button

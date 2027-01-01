@@ -1,6 +1,6 @@
 "use client";
 
-import { Status } from "~/components/global";
+import Status from "~/components/global/Status";
 import { Button } from "~/components/ui/button";
 
 import useRouter from "~/hooks/usePRouter";

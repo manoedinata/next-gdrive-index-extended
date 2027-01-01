@@ -33,7 +33,7 @@ import { PageLoader } from "~/components/layout";
 import Icon from "~/components/ui/icon";
 
 import useLoading from "~/hooks/useLoading";
-import { MediaPlayerIcons } from "~/lib/previewHelper";
+import { MediaPlayerIcons } from "~/lib/mediaPlayerIcons";
 
 import { type Schema_File } from "~/types/schema";
 

@@ -1,75 +1,76 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkBreaks from "remark-breaks";
+import { Fragment, type ReactNode } from "react";
 import { NO_LAYOUT_PATHS } from "~/constant";
 
-import { Skeleton } from "~/components/ui/skeleton";
-
-import useLoading from "~/hooks/useLoading";
-
 import config from "config";
+
+const INLINE_TOKEN_RE = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+
+function renderInlineMarkdown(line: string): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  let lastIndex = 0;
+  let key = 0;
+
+  for (const match of line.matchAll(INLINE_TOKEN_RE)) {
+    const idx = match.index ?? 0;
+    if (idx > lastIndex) {
+      nodes.push(line.slice(lastIndex, idx));
+    }
+    if (match[1] !== undefined && match[2] !== undefined) {
+      const href = match[2];
+      const isExternal = href.startsWith("http");
+      nodes.push(
+        <a
+          key={key++}
+          href={href}
+          className='text-balance text-sm text-blue-600 opacity-80 transition-all duration-300 hover:opacity-100 dark:text-blue-400'
+          target={isExternal ? "_blank" : undefined}
+          rel={isExternal ? "noopener noreferrer" : undefined}
+        >
+          {renderInlineMarkdown(match[1])}
+        </a>,
+      );
+    } else if (match[3] !== undefined) {
+      nodes.push(<strong key={key++}>{match[3]}</strong>);
+    } else if (match[4] !== undefined) {
+      nodes.push(<em key={key++}>{match[4]}</em>);
+    }
+    lastIndex = idx + match[0].length;
+  }
+
+  if (lastIndex < line.length) {
+    nodes.push(line.slice(lastIndex));
+  }
+  return nodes;
+}
 
 type Props = {
   content?: string;
 };
 export default function Footer({ content }: Props) {
   const pathname = usePathname();
-  const loading = useLoading();
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [loadTime, setLoadTime] = useState<number>(0);
 
   if (NO_LAYOUT_PATHS.some((path) => new RegExp(path).test(pathname))) return null;
 
+  const lines = content ? content.split("\n").filter(Boolean) : [];
+
   return (
     <footer className='flex w-full flex-col items-center justify-center pb-3'>
-      {config.siteConfig.experimental_pageLoadTime &&
-        (loading ? (
-          <Skeleton className='h-4 w-40 max-w-96' />
-        ) : (
-          <span className='text-center text-sm text-muted-foreground'>
-            Page loaded in{" "}
-            {config.siteConfig.experimental_pageLoadTime === "ms"
-              ? `${Math.round(loadTime ?? 0)}`
-              : `${loadTime?.toFixed(2)}`}
-            {config.siteConfig.experimental_pageLoadTime}
-          </span>
-        ))}
-      {content && (
+      {lines.length > 0 && (
         <div className='flex w-full select-none flex-col items-center justify-center text-center'>
-          <ReactMarkdown
-            components={{
-              p: ({ children, ...props }) => (
-                <p
-                  {...props}
-                  className='muted text-balance text-sm'
-                >
-                  {children}
-                </p>
-              ),
-              a: ({ children, ...props }) => {
-                const isExternal = props.href?.startsWith("http");
-
-                return (
-                  <a
-                    {...props}
-                    className='text-balance text-sm text-blue-600 opacity-80 transition-all duration-300 hover:opacity-100 dark:text-blue-400'
-                    target={isExternal ? "_blank" : undefined}
-                    rel={isExternal ? "noopener noreferrer" : undefined}
-                  >
-                    {children}
-                  </a>
-                );
-              },
-            }}
-            remarkPlugins={[remarkBreaks]}
-          >
-            {content}
-          </ReactMarkdown>
+          <p className='muted text-balance text-sm'>
+            {lines.map((line, idx) => (
+              <Fragment key={idx}>
+                {idx > 0 && <br />}
+                {renderInlineMarkdown(line)}
+              </Fragment>
+            ))}
+          </p>
         </div>
       )}
+      {config.siteConfig.experimental_pageLoadTime ? null : null}
     </footer>
   );
 }

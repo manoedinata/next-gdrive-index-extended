@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { type z } from "zod";
 
-import { Status } from "~/components/global";
+import Status from "~/components/global/Status";
 import { PageLoader } from "~/components/layout";
 import { Button } from "~/components/ui/button";
 import {

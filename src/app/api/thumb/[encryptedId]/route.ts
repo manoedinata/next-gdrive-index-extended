@@ -17,8 +17,7 @@ type Props = {
 export async function GET(request: NextRequest, { params }: Props) {
   const { encryptedId } = await params;
   try {
-    const searchParams = new URL(request.nextUrl).searchParams;
-    const size = searchParams.get("size") ?? "512";
+    const size = request.nextUrl.searchParams.get("size") ?? "512";
 
     // Only allow if the request is from the same domain or the referer is the same domain
     if (!IS_DEV && !request.headers.get("Referer")?.includes(config.basePath)) {
@@ -41,14 +40,17 @@ export async function GET(request: NextRequest, { params }: Props) {
     const downloadThumb = await fetch(url, {
       cache: "force-cache",
     });
-    const buffer = await downloadThumb.arrayBuffer();
 
-    return new NextResponse(buffer, {
-      headers: {
-        "Cache-Control": "public, max-age=31536000, immutable",
-        "Content-Type": "image/jpeg",
-        "Content-Length": buffer.byteLength.toString(),
-      },
+    const headers = new Headers({
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "Content-Type": downloadThumb.headers.get("content-type") ?? "image/jpeg",
+    });
+    const contentLength = downloadThumb.headers.get("content-length");
+    if (contentLength) headers.set("Content-Length", contentLength);
+
+    return new NextResponse(downloadThumb.body, {
+      status: downloadThumb.status,
+      headers,
     });
   } catch (error) {
     const e = error as Error;

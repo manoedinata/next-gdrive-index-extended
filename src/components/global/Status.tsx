@@ -1,13 +1,11 @@
 "use client";
 
-import { type icons } from "lucide-react";
-
-import Icon from "~/components/ui/icon";
+import Icon, { type IconName } from "~/components/ui/icon";
 
 import { cn } from "~/lib/utils";
 
 type Props = {
-  icon: keyof typeof icons;
+  icon: IconName;
   iconClassName?: string;
   message?: string;
   destructive?: boolean;

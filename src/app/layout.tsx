@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import { JetBrains_Mono, Outfit, Source_Sans_3 } from "next/font/google";
+import { JetBrains_Mono, Outfit } from "next/font/google";
 import { headers } from "next/headers";
 import { BASE_URL } from "~/constant";
 import { type ActionResponseSchema } from "~/types";
@@ -15,25 +15,18 @@ import "~/styles/markdown.css";
 
 import config from "config";
 
-const sourceSans3 = Source_Sans_3({
-  weight: ["300", "400", "600", "700"],
-  style: ["normal", "italic"],
-  display: "auto",
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-source-sans-3",
-});
 const outfit = Outfit({
   weight: ["300", "400", "600", "700"],
   style: ["normal"],
-  display: "auto",
-  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  subsets: ["latin"],
   variable: "--font-outfit",
 });
 const jetbrainsMono = JetBrains_Mono({
   weight: ["300", "400", "600", "700"],
   style: ["normal", "italic"],
-  display: "auto",
-  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  subsets: ["latin"],
   variable: "--font-jetbrains-mono",
 });
 
@@ -97,7 +90,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           "overflow-x-hidden stroke-foreground font-sans text-foreground",
           pathname.startsWith("/ngdi-internal/embed/") ? "h-fit bg-transparent" : "h-full min-h-screen bg-background",
           jetbrainsMono.variable,
-          sourceSans3.variable,
           outfit.variable,
         )}
       >

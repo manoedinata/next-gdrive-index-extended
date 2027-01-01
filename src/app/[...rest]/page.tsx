@@ -4,7 +4,7 @@ import { type z } from "zod";
 
 import { FileActions, FileBreadcrumb, FileExplorerLayout, FileReadme } from "~/components/explorer";
 import { ErrorComponent, Password } from "~/components/layout";
-import { PreviewLayout } from "~/components/preview";
+import PreviewLayout from "~/components/preview/PreviewLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
 import { getFileType } from "~/lib/previewHelper";
@@ -32,26 +32,26 @@ export async function generateMetadata({ params }: Props, parent: ResolvedMetada
   const paths = await ValidatePaths(rest);
   if (!paths.success) return { title: "Not Found" };
 
-  const currentPath = paths.data.pop();
+  const currentPath = paths.data[paths.data.length - 1];
   if (!currentPath?.id) return { title: "Not Found" };
 
-  const banner = await GetBanner(currentPath.id);
+  const isFolder = currentPath.mimeType.includes("folder");
+  const banner = isFolder ? await GetBanner(currentPath.id) : null;
 
   return {
     title: decodeURIComponent(currentPath.path),
-    description: currentPath.mimeType.includes("folder")
-      ? `Browse ${currentPath.path} files`
-      : `View ${currentPath.path}`,
+    description: isFolder ? `Browse ${currentPath.path} files` : `View ${currentPath.path}`,
     openGraph: {
-      images: banner.success
-        ? [
-            {
-              url: `/api/og/${banner.data}`,
-              width: 1200,
-              height: 630,
-            },
-          ]
-        : parent.openGraph?.images,
+      images:
+        banner?.success && banner.data
+          ? [
+              {
+                url: `/api/og/${banner.data}`,
+                width: 1200,
+                height: 630,
+              },
+            ]
+          : parent.openGraph?.images,
     },
   };
 }
@@ -124,13 +124,19 @@ export default async function RestPage({ params }: Props) {
     return <ErrorComponent error={new Error(file.error)} />;
   }
   if (!file.data) return <ErrorComponent error={new Error("Failed to get file data")} />;
-  const token = await CreateFileToken(file.data);
+  const isMedia = file.data.mimeType.includes("video") || file.data.mimeType.includes("audio");
+  const parentFolderId = paths.data
+    .filter((item) => item.mimeType === "application/vnd.google-apps.folder")
+    .at(-1)?.id;
+
+  const [token, sib] = await Promise.all([
+    CreateFileToken(file.data),
+    isMedia ? GetSiblingsMedia(rest, parentFolderId) : Promise.resolve(null),
+  ]);
   if (!token.success) return <ErrorComponent error={new Error(token.error)} />;
 
-  // Check if file is media (video / audio)
   let playlistFiles: z.infer<typeof Schema_File>[] = [];
-  if (file.data.mimeType.includes("video") || file.data.mimeType.includes("audio")) {
-    const sib = await GetSiblingsMedia(rest);
+  if (sib) {
     if (!sib.success) return <ErrorComponent error={new Error(sib.error)} />;
     playlistFiles = sib.data;
   }

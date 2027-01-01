@@ -1,7 +1,4 @@
-import { defaultLayoutIcons } from "@vidstack/react/player/layouts/default";
-import { type icons } from "lucide-react";
-
-import Icon from "~/components/ui/icon";
+import { type IconName } from "~/lib/icons";
 
 type FileTypes =
   | "image"
@@ -21,69 +18,71 @@ type FileTypes =
  */
 const extensionsMap: Record<FileTypes, string[]> = {
   image: ["png", "jpg", "jpeg", "gif", "webp", "svg", "ico", "bmp", "avif"],
-  video: [
-    "mp4",
-    "mkv",
-    "webm",
-    // "avi",
-    // "mov",
-    // "flv",
-    // "wmv",
-    "mpg",
-    "mpeg",
-    "m4v",
-    "3gp",
-  ],
-  audio: ["mp3", "ogg", "wav", "flac", "m4a", "wma", "aac"],
+  video: ["mp4", "mkv", "webm"],
+  audio: ["mp3", "wav", "ogg", "flac", "aac", "m4a", "opus"],
   markdown: ["md"],
   pdf: ["pdf"],
-  document: ["odt", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv"],
-  executable: ["exe", "msi"],
+  document: ["doc", "docx", "xls", "xlsx", "ppt", "pptx"],
+  executable: ["exe", "apk", "dmg", "msi", "deb", "rpm", "appimage"],
   code: [
     "html",
     "css",
     "js",
+    "jsx",
     "ts",
     "tsx",
-    "jsx",
-    "vue",
+    "json",
+    "xml",
+    "yaml",
+    "yml",
+    "sh",
+    "bash",
+    "zsh",
+    "fish",
     "py",
+    "rb",
     "php",
-    "go",
     "java",
     "c",
     "cpp",
-    "h",
-    "hpp",
     "cs",
+    "go",
+    "rs",
     "swift",
     "kt",
-    "vb",
-    "rs",
-    "rb",
-    "pl",
-    "sh",
+    "dart",
     "sql",
-    "json",
-    "xml",
-    "yml",
-    "yaml",
-    "toml",
-    "ini",
-    "cfg",
+    "graphql",
+    "dockerfile",
+    "makefile",
+    "cmake",
+    "gradle",
+    "gitignore",
     "env",
+    "ini",
+    "toml",
+    "conf",
+    "cfg",
+    "properties",
     "lock",
   ],
   text: ["txt"],
   manga: ["cbz"],
 };
 
+const extensionToType = new Map<string, FileTypes>();
+for (const [type, exts] of Object.entries(extensionsMap) as [FileTypes, string[]][]) {
+  for (const ext of exts) {
+    extensionToType.set(ext, type);
+  }
+}
+
 /**
  * Icon for each file type
  * Use icons from lucide
  * https://lucide.dev/icons/
  */
-const iconMap: Record<FileTypes | "unknown", keyof typeof icons> = {
+const iconMap: Record<FileTypes | "unknown", IconName> = {
   image: "Image",
   audio: "FileMusic",
   video: "Video",
@@ -99,401 +98,21 @@ const iconMap: Record<FileTypes | "unknown", keyof typeof icons> = {
 
 /**
  * Get file type based on file extension and mime type
- * @param fileExtension
- * @param mimeType
- * @returns FileTypes or "unknown"
  */
 export function getFileType(fileExtension: string, mimeType: string): FileTypes | "unknown" {
-  // Handle .ts video file
   if (fileExtension === "ts") {
-    if (mimeType.includes("video")) {
-      return "video";
-    } else {
-      return "code";
-    }
+    return mimeType.includes("video") ? "video" : "code";
   }
-  const type = Object.keys(extensionsMap).find((key) =>
-    extensionsMap[key as keyof typeof extensionsMap].includes(fileExtension),
-  );
-
-  return type ? (type as FileTypes) : "unknown";
+  return extensionToType.get(fileExtension) ?? "unknown";
 }
 
 /**
  * Get icon for file preview based on file extension and mime type
- * @param fileExtension
- * @param mimeType
- * @returns Icon component
  */
-export function getPreviewIcon(fileExtension: string, mimeType: string) {
+export function getPreviewIcon(fileExtension: string, mimeType: string): IconName {
   if (fileExtension === "ts") {
-    if (mimeType.includes("video")) {
-      return iconMap.video;
-    } else {
-      return iconMap.code;
-    }
+    return mimeType.includes("video") ? iconMap.video : iconMap.code;
   }
-  const type = Object.keys(extensionsMap).find((key) =>
-    extensionsMap[key as keyof typeof extensionsMap].includes(fileExtension),
-  );
-  return iconMap[type as keyof typeof iconMap] ?? iconMap.unknown;
+  const type = extensionToType.get(fileExtension);
+  return type ? iconMap[type] : iconMap.unknown;
 }
-
-export const MediaPlayerIcons = {
-  ...defaultLayoutIcons,
-  AirPlayButton: {
-    Default: () => (
-      <Icon
-        hideWrapper
-        name='Airplay'
-        className='vds-icon size-5'
-      />
-    ),
-    Connecting: () => (
-      <Icon
-        hideWrapper
-        name='LoaderCircle'
-        className='vds-icon size-5 animate-spin'
-      />
-    ),
-    Connected: () => (
-      <Icon
-        hideWrapper
-        name='Airplay'
-        className='vds-icon size-5'
-      />
-    ),
-  },
-  GoogleCastButton: {
-    Default: () => (
-      <Icon
-        hideWrapper
-        name='Cast'
-        className='vds-icon size-5'
-      />
-    ),
-    Connecting: () => (
-      <Icon
-        hideWrapper
-        name='LoaderCircle'
-        className='vds-icon size-5 animate-spin'
-      />
-    ),
-    Connected: () => (
-      <Icon
-        hideWrapper
-        name='Cast'
-        className='vds-icon size-5'
-      />
-    ),
-  },
-  PlayButton: {
-    Play: () => (
-      <Icon
-        hideWrapper
-        name='Play'
-        className='vds-icon size-5 fill-current media-ended:hidden media-playing:hidden'
-      />
-    ),
-    Pause: () => (
-      <Icon
-        hideWrapper
-        name='Pause'
-        className='vds-icon size-5 fill-current media-paused:hidden'
-      />
-    ),
-    Replay: () => (
-      <Icon
-        hideWrapper
-        name='RotateCcw'
-        className='vds-icon hidden size-5 media-ended:block'
-      />
-    ),
-  },
-  MuteButton: {
-    Mute: () => (
-      <Icon
-        hideWrapper
-        name='VolumeX'
-        className='vds-icon mute-icon size-5'
-      />
-    ),
-    VolumeLow: () => (
-      <Icon
-        hideWrapper
-        name='Volume1'
-        className='vds-icon volume-low-icon size-5'
-      />
-    ),
-    VolumeHigh: () => (
-      <Icon
-        hideWrapper
-        name='Volume2'
-        className='vds-icon volume-high-icon size-5'
-      />
-    ),
-  },
-  CaptionButton: {
-    On: () => (
-      <Icon
-        hideWrapper
-        name='Captions'
-        className='vds-icon size-5'
-      />
-    ),
-    Off: () => (
-      <Icon
-        hideWrapper
-        name='CaptionsOff'
-        className='vds-icon size-5'
-      />
-    ),
-  },
-  PIPButton: {
-    Enter: () => (
-      <Icon
-        hideWrapper
-        name='PictureInPicture'
-        className='vds-icon size-5'
-      />
-    ),
-    Exit: () => (
-      <Icon
-        hideWrapper
-        name='X'
-        className='vds-icon size-5'
-      />
-    ),
-  },
-  FullscreenButton: {
-    Enter: () => (
-      <Icon
-        hideWrapper
-        name='Maximize2'
-        className='vds-icon size-5'
-      />
-    ),
-    Exit: () => (
-      <Icon
-        hideWrapper
-        name='Minimize2'
-        className='vds-icon size-5'
-      />
-    ),
-  },
-  SeekButton: {
-    Backward: () => (
-      <Icon
-        hideWrapper
-        name='ChevronsLeft'
-        className='vds-icon size-5'
-      />
-    ),
-    Forward: () => (
-      <Icon
-        hideWrapper
-        name='ChevronsRight'
-        className='vds-icon size-5'
-      />
-    ),
-  },
-  DownloadButton: {
-    Default: () => (
-      <Icon
-        hideWrapper
-        name='Download'
-        className='vds-icon size-5'
-      />
-    ),
-  },
-  Menu: {
-    Accessibility: () => (
-      <Icon
-        hideWrapper
-        name='PersonArmsSpread'
-        className='vds-icon mr-2 size-5'
-      />
-    ),
-    ArrowLeft: () => null,
-    ArrowRight: () => (
-      <Icon
-        hideWrapper
-        name='ChevronRight'
-        className='vds-icon size-5'
-      />
-    ),
-    Audio: () => (
-      <Icon
-        hideWrapper
-        name='Volume2'
-        className='vds-icon mr-2 size-5'
-      />
-    ),
-    AudioBoostUp: () => (
-      <Icon
-        hideWrapper
-        name='Volume2'
-        className='vds-icon size-5'
-      />
-    ),
-    AudioBoostDown: () => (
-      <Icon
-        hideWrapper
-        name='Volume'
-        className='vds-icon size-5'
-      />
-    ),
-    Chapters: () => (
-      <Icon
-        hideWrapper
-        name='List'
-        className='vds-icon size-5'
-      />
-    ),
-    Captions: () => (
-      <Icon
-        hideWrapper
-        name='Captions'
-        className='vds-icon size-5'
-      />
-    ),
-    Playback: () => (
-      <Icon
-        hideWrapper
-        name='ListVideo'
-        className='size5 mr-2 '
-      />
-    ),
-    Settings: () => (
-      <Icon
-        hideWrapper
-        name='Settings'
-        className='vds-icon vds-rotate-icon size-5'
-      />
-    ),
-    SpeedUp: () => (
-      <Icon
-        hideWrapper
-        name='ChevronsUp'
-        className='vds-icon size-5'
-      />
-    ),
-    SpeedDown: () => (
-      <Icon
-        hideWrapper
-        name='ChevronsDown'
-        className='vds-icon size-5'
-      />
-    ),
-    QualityUp: () => null,
-    QualityDown: () => null,
-    FontSizeUp: () => null,
-    FontSizeDown: () => null,
-    OpacityUp: () => null,
-    OpacityDown: () => null,
-    RadioCheck: () => null,
-  },
-  KeyboardDisplay: {
-    Play: () => (
-      <div className='grid h-full w-full place-items-center'>
-        <Icon
-          hideWrapper
-          name='Play'
-          className='size-6'
-        />
-      </div>
-    ),
-    Pause: () => (
-      <div className='grid h-full w-full place-items-center'>
-        <Icon
-          hideWrapper
-          name='Pause'
-          className='size-6'
-        />
-      </div>
-    ),
-    Mute: () => (
-      <div className='grid h-full w-full place-items-center'>
-        <Icon
-          hideWrapper
-          name='VolumeX'
-          className='size-6'
-        />
-      </div>
-    ),
-    VolumeUp: () => (
-      <div className='grid h-full w-full place-items-center'>
-        <Icon
-          hideWrapper
-          name='Volume2'
-          className='size-6'
-        />
-      </div>
-    ),
-    VolumeDown: () => (
-      <div className='grid h-full w-full place-items-center'>
-        <Icon
-          hideWrapper
-          name='Volume1'
-          className='size-6'
-        />
-      </div>
-    ),
-    EnterFullscreen: () => (
-      <div className='grid h-full w-full place-items-center'>
-        <Icon
-          hideWrapper
-          name='Maximize2'
-          className='size-6'
-        />
-      </div>
-    ),
-    ExitFullscreen: () => (
-      <div className='grid h-full w-full place-items-center'>
-        <Icon
-          hideWrapper
-          name='Minimize2'
-          className='size-6'
-        />
-      </div>
-    ),
-    // EnterPiP: () => null,
-    // ExitPiP: () => null,
-    CaptionsOn: () => (
-      <div className='grid h-full w-full place-items-center'>
-        <Icon
-          hideWrapper
-          name='Captions'
-          className='size-6'
-        />
-      </div>
-    ),
-    CaptionsOff: () => (
-      <div className='grid h-full w-full place-items-center'>
-        <Icon
-          hideWrapper
-          name='CaptionsOff'
-          className='size-6'
-        />
-      </div>
-    ),
-    SeekForward: () => (
-      <div className='grid h-full w-full place-items-center'>
-        <Icon
-          hideWrapper
-          name='ChevronsRight'
-          className='size-6'
-        />
-      </div>
-    ),
-    SeekBackward: () => (
-      <div className='grid h-full w-full place-items-center'>
-        <Icon
-          hideWrapper
-          name='ChevronsLeft'
-          className='size-6'
-        />
-      </div>
-    ),
-  },
-};

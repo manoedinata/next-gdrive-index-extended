@@ -1,6 +1,6 @@
 import { type Metadata } from "next";
 
-import { Status } from "~/components/global";
+import Status from "~/components/global/Status";
 
 export const dynamic = "force-static";
 

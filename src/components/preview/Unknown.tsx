@@ -1,6 +1,6 @@
 "use client";
 
-import { Status } from "~/components/global";
+import Status from "~/components/global/Status";
 import { PageLoader } from "~/components/layout";
 
 import useLoading from "~/hooks/useLoading";

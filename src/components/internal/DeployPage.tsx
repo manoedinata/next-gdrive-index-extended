@@ -1,9 +1,5 @@
 "use client";
 
-import "@vidstack/react/player/styles/base.css";
-import "@vidstack/react/player/styles/default/layouts/audio.css";
-import "@vidstack/react/player/styles/default/layouts/video.css";
-import "@vidstack/react/player/styles/default/theme.css";
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { type Components } from "react-markdown";

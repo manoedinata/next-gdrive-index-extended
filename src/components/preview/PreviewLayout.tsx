@@ -1,20 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { type z } from "zod";
 
-import { Status } from "~/components/global";
-import {
-  PreviewDocument,
-  PreviewImage,
-  PreviewInformation,
-  PreviewManga,
-  PreviewMedia,
-  PreviewRich,
-  PreviewUnknown,
-} from "~/components/preview";
+import Status from "~/components/global/Status";
+import PreviewInformation from "~/components/preview/Information";
+import PreviewUnknown from "~/components/preview/Unknown";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Skeleton } from "~/components/ui/skeleton";
 
 import { type getFileType } from "~/lib/previewHelper";
 import { cn } from "~/lib/utils";
@@ -22,6 +17,14 @@ import { cn } from "~/lib/utils";
 import { type Schema_File } from "~/types/schema";
 
 import config from "config";
+
+const PreviewLoading = () => <Skeleton className='h-[40dvh] w-full rounded-lg' />;
+
+const PreviewDocument = dynamic(() => import("~/components/preview/Document"), { loading: PreviewLoading });
+const PreviewImage = dynamic(() => import("~/components/preview/Image"), { loading: PreviewLoading });
+const PreviewManga = dynamic(() => import("~/components/preview/Manga"), { loading: PreviewLoading });
+const PreviewMedia = dynamic(() => import("~/components/preview/Media"), { loading: PreviewLoading });
+const PreviewRich = dynamic(() => import("~/components/preview/Rich"), { loading: PreviewLoading });
 
 type Props = {
   data: z.infer<typeof Schema_File>;

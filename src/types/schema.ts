@@ -1,5 +1,6 @@
-import { icons } from "lucide-react";
 import { z } from "zod";
+
+import { IconNamesArray } from "~/lib/icons";
 
 export const Schema_Breadcrumb = z.object({
   label: z.string(),
@@ -152,7 +153,7 @@ const Schema_v2_3_Config_Site = z.object({
 
   navbarItems: z.array(
     z.object({
-      icon: z.enum(Object.keys(icons) as [keyof typeof icons]),
+      icon: z.enum(IconNamesArray),
       name: z.string(),
       href: z.string(),
       external: z.boolean().optional().default(false),
@@ -206,7 +207,7 @@ export const Schema_Config_Site = z.object({
 
   navbarItems: z.array(
     z.object({
-      icon: z.enum(Object.keys(icons) as [keyof typeof icons]),
+      icon: z.enum(IconNamesArray),
       name: z.string(),
       href: z.string(),
       external: z.coerce.boolean<boolean>().optional().default(false),
