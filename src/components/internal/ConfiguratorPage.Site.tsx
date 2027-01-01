@@ -867,9 +867,8 @@ function FooterField({ form, onResetField }: FormProps) {
 
           <Separator />
           <div className='space-y-4'>
-            <div className='flex w-full flex-col items-center justify-center'>
+            <div className='flex w-full select-none flex-col items-center justify-center text-center'>
               <ReactMarkdown
-                className='flex w-full select-none flex-col items-center justify-center text-center'
                 components={{
                   p: ({ children, ...props }) => (
                     <p

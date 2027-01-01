@@ -100,7 +100,7 @@ export default function FileExplorerLayout({ encryptedId, files, nextPageToken, 
 
       {!filesList.length ? (
         <Status
-          icon='Frown'
+          icon='FaceSlightlyFrowning'
           message='There are no files here'
         />
       ) : (

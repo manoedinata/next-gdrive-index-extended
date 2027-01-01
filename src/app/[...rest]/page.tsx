@@ -75,20 +75,7 @@ export default async function RestPage({ params }: Props) {
   const currentPath = paths.data[paths.data.length - 1];
   if (!currentPath) return <ErrorComponent error={new Error("Failed to get current path")} />;
 
-  const Layout: React.FC<{
-    children: React.ReactNode;
-  }> = ({ children }) => (
-    <div className='flex h-fit w-full flex-col gap-4'>
-      <FileBreadcrumb data={formatPathToBreadcrumb(paths.data)} />
-
-      <section
-        slot='content'
-        className='w-full'
-      >
-        {children}
-      </section>
-    </div>
-  );
+  const breadcrumbs = formatPathToBreadcrumb(paths.data);
 
   if (currentPath.mimeType.includes("folder")) {
     const [data, readme] = await Promise.all([ListFiles({ id: currentPath.id }), GetReadme(currentPath.id)]);
@@ -96,32 +83,38 @@ export default async function RestPage({ params }: Props) {
     if (!readme.success) return <ErrorComponent error={new Error(readme.error)} />;
 
     return (
-      <Layout>
-        <Card>
-          <CardHeader className='pb-0'>
-            <div className='flex w-full items-center justify-between gap-4'>
-              <CardTitle className='flex-grow'>Browse files</CardTitle>
-              <FileActions />
-            </div>
-          </CardHeader>
+      <div className='flex h-fit w-full flex-col gap-4'>
+        <FileBreadcrumb data={breadcrumbs} />
+        <section
+          slot='content'
+          className='w-full'
+        >
+          <Card>
+            <CardHeader className='pb-0'>
+              <div className='flex w-full items-center justify-between gap-4'>
+                <CardTitle className='flex-grow'>Browse files</CardTitle>
+                <FileActions />
+              </div>
+            </CardHeader>
 
-          <CardContent className='p-2 pt-0 tablet:p-4 tablet:pt-0'>
-            <FileExplorerLayout
-              encryptedId={currentPath.id}
-              files={data.data.files}
-              nextPageToken={data.data.nextPageToken ?? undefined}
-              showBackButton
+            <CardContent className='p-2 pt-0 tablet:p-4 tablet:pt-0'>
+              <FileExplorerLayout
+                encryptedId={currentPath.id}
+                files={data.data.files}
+                nextPageToken={data.data.nextPageToken ?? undefined}
+                showBackButton
+              />
+            </CardContent>
+          </Card>
+
+          {readme.data && (
+            <FileReadme
+              content={readme.data.content}
+              title={`README.${readme.data.type === "markdown" ? "md" : "txt"}`}
             />
-          </CardContent>
-        </Card>
-
-        {readme.data && (
-          <FileReadme
-            content={readme.data.content}
-            title={`README.${readme.data.type === "markdown" ? "md" : "txt"}`}
-          />
-        )}
-      </Layout>
+          )}
+        </section>
+      </div>
     );
   }
 
@@ -143,18 +136,24 @@ export default async function RestPage({ params }: Props) {
   }
 
   return (
-    <Layout>
-      <PreviewLayout
-        data={file.data}
-        fileType={
-          file.data?.fileExtension && file.data?.mimeType
-            ? getFileType(file.data.fileExtension, file.data.mimeType)
-            : "unknown"
-        }
-        token={token.data}
-        playlist={playlistFiles}
-        paths={rest}
-      />
-    </Layout>
+    <div className='flex h-fit w-full flex-col gap-4'>
+      <FileBreadcrumb data={breadcrumbs} />
+      <section
+        slot='content'
+        className='w-full'
+      >
+        <PreviewLayout
+          data={file.data}
+          fileType={
+            file.data?.fileExtension && file.data?.mimeType
+              ? getFileType(file.data.fileExtension, file.data.mimeType)
+              : "unknown"
+          }
+          token={token.data}
+          playlist={playlistFiles}
+          paths={rest}
+        />
+      </section>
+    </div>
   );
 }

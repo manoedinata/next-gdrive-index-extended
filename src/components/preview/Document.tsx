@@ -37,7 +37,7 @@ export default function PreviewDocument({ file, token }: Props) {
         <PageLoader message='Loading document...' />
       ) : error ? (
         <Status
-          icon='Frown'
+          icon='FaceSlightlyFrowning'
           message={error}
           destructive
         />

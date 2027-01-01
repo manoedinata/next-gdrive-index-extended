@@ -164,7 +164,7 @@ export default function PreviewManga({ file }: Props) {
         />
       ) : error ? (
         <Status
-          icon='TriangleAlert'
+          icon='TriangleExclamationPoint'
           message={error}
           destructive
         />
@@ -173,7 +173,7 @@ export default function PreviewManga({ file }: Props) {
           <Alert className='bg-yellow-50 text-yellow-600 dark:bg-yellow-950 dark:text-yellow-500'>
             <div className='flex items-start gap-4'>
               <Icon
-                name='TriangleAlert'
+                name='TriangleExclamationPoint'
                 className='size-5'
               />
               <div className='flex flex-col'>

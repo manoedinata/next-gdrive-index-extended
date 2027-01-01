@@ -92,7 +92,15 @@ export async function GET(
       },
     );
 
-    const headers = new Headers(content.headers);
+    const headers = new Headers();
+    for (const [key, value] of Object.entries(content.headers)) {
+      if (key.startsWith(":") || value === undefined) continue;
+      if (Array.isArray(value)) {
+        for (const v of value) headers.append(key, v);
+      } else {
+        headers.set(key, String(value));
+      }
+    }
     if (isInline) {
       headers.set("Content-Disposition", `inline; filename="${file.data.name}"`);
     }

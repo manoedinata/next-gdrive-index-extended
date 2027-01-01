@@ -38,36 +38,37 @@ export default function Footer({ content }: Props) {
           </span>
         ))}
       {content && (
-        <ReactMarkdown
-          className='flex w-full select-none flex-col items-center justify-center text-center'
-          components={{
-            p: ({ children, ...props }) => (
-              <p
-                {...props}
-                className='muted text-balance text-sm'
-              >
-                {children}
-              </p>
-            ),
-            a: ({ children, ...props }) => {
-              const isExternal = props.href?.startsWith("http");
-
-              return (
-                <a
+        <div className='flex w-full select-none flex-col items-center justify-center text-center'>
+          <ReactMarkdown
+            components={{
+              p: ({ children, ...props }) => (
+                <p
                   {...props}
-                  className='text-balance text-sm text-blue-600 opacity-80 transition-all duration-300 hover:opacity-100 dark:text-blue-400'
-                  target={isExternal ? "_blank" : undefined}
-                  rel={isExternal ? "noopener noreferrer" : undefined}
+                  className='muted text-balance text-sm'
                 >
                   {children}
-                </a>
-              );
-            },
-          }}
-          remarkPlugins={[remarkBreaks]}
-        >
-          {content}
-        </ReactMarkdown>
+                </p>
+              ),
+              a: ({ children, ...props }) => {
+                const isExternal = props.href?.startsWith("http");
+
+                return (
+                  <a
+                    {...props}
+                    className='text-balance text-sm text-blue-600 opacity-80 transition-all duration-300 hover:opacity-100 dark:text-blue-400'
+                    target={isExternal ? "_blank" : undefined}
+                    rel={isExternal ? "noopener noreferrer" : undefined}
+                  >
+                    {children}
+                  </a>
+                );
+              },
+            }}
+            remarkPlugins={[remarkBreaks]}
+          >
+            {content}
+          </ReactMarkdown>
+        </div>
       )}
     </footer>
   );

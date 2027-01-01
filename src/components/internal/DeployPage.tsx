@@ -6,8 +6,7 @@ import "@vidstack/react/player/styles/default/layouts/video.css";
 import "@vidstack/react/player/styles/default/theme.css";
 import Link from "next/link";
 import { Fragment, useState } from "react";
-import { type SpecialComponents } from "react-markdown/lib/ast-to-react";
-import { type NormalComponents } from "react-markdown/lib/complex-types";
+import { type Components } from "react-markdown";
 
 import { Markdown } from "~/components/global";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
@@ -346,7 +345,7 @@ const guide: Readonly<
   },
 } as const;
 
-const customComponents: Partial<Omit<NormalComponents, keyof SpecialComponents> & SpecialComponents> = {
+const customComponents: Components = {
   h1: ({ className, id, children, ...props }) => (
     <Link
       href={`#${id}`}

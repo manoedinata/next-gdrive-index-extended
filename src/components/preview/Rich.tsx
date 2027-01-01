@@ -40,7 +40,7 @@ export default function PreviewRich({ file, isCode, view }: Props) {
         <PageLoader message='Loading content...' />
       ) : error ? (
         <Status
-          icon='TriangleAlert'
+          icon='TriangleExclamationPoint'
           message={error}
           destructive
         />

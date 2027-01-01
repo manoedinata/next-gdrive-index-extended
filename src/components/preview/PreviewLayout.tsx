@@ -125,7 +125,7 @@ export default function PreviewLayout({ data, fileType, token, playlist }: Props
         <CardContent>
           {config.apiConfig.streamMaxSize && Number(data.size ?? 0) > config.apiConfig.streamMaxSize ? (
             <Status
-              icon='Frown'
+              icon='FaceSlightlyFrowning'
               message='File is too large to preview'
             />
           ) : (

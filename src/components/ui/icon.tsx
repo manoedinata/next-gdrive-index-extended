@@ -1,7 +1,6 @@
 "use client";
 
 import { type LucideProps, icons } from "lucide-react";
-import { Fragment, useCallback } from "react";
 
 import { cn } from "~/lib/utils";
 
@@ -18,29 +17,25 @@ type Props = {
 export default function Icon({ name, className, hideWrapper, wrapperProps, ...props }: Props) {
   const LucideIcon = icons[name];
   const { className: wrapperClassName, ...restWrapperProps } = wrapperProps ?? {};
-  // const Wrapper = hideWrapper ? Fragment : "span";
-  const Wrapper = useCallback<React.FC<React.HTMLAttributes<HTMLSpanElement>>>(
-    () =>
-      hideWrapper ? (
-        <Fragment>
-          <LucideIcon
-            className={cn("size-4 stroke-current", className)}
-            {...props}
-          />
-        </Fragment>
-      ) : (
-        <span
-          className={cn("grid aspect-square h-fit w-fit place-items-center", wrapperClassName)}
-          {...restWrapperProps}
-        >
-          <LucideIcon
-            className={cn("size-4 stroke-current", className)}
-            {...props}
-          />
-        </span>
-      ),
-    [hideWrapper, wrapperClassName, restWrapperProps, LucideIcon, className, props],
-  );
 
-  return <Wrapper />;
+  if (hideWrapper) {
+    return (
+      <LucideIcon
+        className={cn("size-4 stroke-current", className)}
+        {...props}
+      />
+    );
+  }
+
+  return (
+    <span
+      className={cn("grid aspect-square h-fit w-fit place-items-center", wrapperClassName)}
+      {...restWrapperProps}
+    >
+      <LucideIcon
+        className={cn("size-4 stroke-current", className)}
+        {...props}
+      />
+    </span>
+  );
 }

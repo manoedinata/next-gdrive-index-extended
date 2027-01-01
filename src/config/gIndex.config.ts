@@ -3,7 +3,7 @@ import { BASE_URL, IS_DEV } from "~/constant";
 
 import { type Schema_Config } from "~/types/schema";
 
-const config: z.input<typeof Schema_Config> = {
+const config: z.infer<typeof Schema_Config> = {
   /**
    * If possible, please don't change this value
    * Even if you're creating a PR, just let me change it myself
@@ -47,7 +47,7 @@ const config: z.input<typeof Schema_Config> = {
      * Then, copy the folder id and paste it here
      */
     rootFolder:
-      "e0a5fd4f9f7d05d220e517ef3ef4de7acf4277b64a09b916e8ee30703f0d6fd1cdbde87601a667ca61afd1a702e203e6ec;e13a51f76049b2e4e02c5d41",
+      "c5092750727eb02bb3fa4dcd4e6fae4520d1e82448260150570b10fd14c9662afdecca01bdd37a20fde43569c70f2283ec;60a5b7b8c93a7e2719ca9c7a",
 
     /**
      * If your rootfolder inside a shared drive, you NEED to set this to true
@@ -62,8 +62,8 @@ const config: z.input<typeof Schema_Config> = {
      *
      * Then you need to encrypt it using `/api/internal/encrypt?q=:shared_drive_id` route
      */
-    isTeamDrive: true,
-    sharedDrive: "908f663cfd7fa75a494061c4856f03c76ac72430d9212bb34bc0707d1867cfece98664;5f1d6ec93903f2af7b9cfe2f",
+    isTeamDrive: false,
+    sharedDrive: "",
 
     defaultQuery: ["trashed = false", "(not mimeType contains 'google-apps' or mimeType contains 'folder')"],
     defaultField:
@@ -266,7 +266,7 @@ const config: z.input<typeof Schema_Config> = {
         external: true,
       },
       {
-        icon: "Github",
+        icon: "GitBranch",
         name: "Github",
         href: "https://www.github.com/mbaharip",
         external: true,
@@ -275,6 +275,7 @@ const config: z.input<typeof Schema_Config> = {
         icon: "Mail",
         name: "Contact",
         href: "mailto:support@mbaharip.com",
+        external: false,
       },
     ],
 

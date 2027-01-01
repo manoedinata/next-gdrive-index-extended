@@ -2,8 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { type PropsWithChildren, useState } from "react";
-import { type FieldPath, type UseFormReturn, useForm } from "react-hook-form";
+import { type PropsWithChildren, useCallback, useState } from "react";
+import { type FieldPath, type Resolver, type UseFormReturn, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { type z } from "zod";
 
@@ -29,7 +29,7 @@ export default function ConfiguratorPage() {
   const [isLoadingEnv, setIsLoadingEnv] = useState<boolean>(false);
   const [isLoadingConfig, setIsLoadingConfig] = useState<boolean>(false);
   const form = useForm<z.infer<typeof Schema_App_Configuration>>({
-    resolver: zodResolver(Schema_App_Configuration),
+    resolver: zodResolver(Schema_App_Configuration) as unknown as Resolver<z.infer<typeof Schema_App_Configuration>>,
     defaultValues: initialConfiguration,
   });
 
@@ -41,7 +41,7 @@ export default function ConfiguratorPage() {
     }
     toast.success("Form reverted to initial state");
   }
-  async function onFormSubmit(values: z.infer<typeof Schema_App_Configuration>) {
+  const onFormSubmit = useCallback(async (values: z.infer<typeof Schema_App_Configuration>) => {
     const id = `download-${Date.now()}`;
     toast.loading("Generating configuration...", {
       id,
@@ -69,7 +69,7 @@ export default function ConfiguratorPage() {
     toast.success("Configuration generated", {
       id,
     });
-  }
+  }, []);
 
   async function onLoadEnv(response: PickFileResponse) {
     const id = `env-latest-${Date.now()}`;

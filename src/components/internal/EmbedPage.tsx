@@ -222,7 +222,7 @@ export default function EmbedPage({ file, type }: Props) {
         Accessibility: () => (
           <Icon
             hideWrapper
-            name='PersonStanding'
+            name='PersonArmsSpread'
             className='vds-icon mr-2 size-5'
           />
         ),
@@ -693,7 +693,6 @@ function PlaybackMenu() {
           className='vds-radio-group'
           value={options.selectedValue}
         >
-          {/* eslint-disable-next-line @typescript-eslint/unbound-method */}
           {options.map(({ value, select, label }) => (
             <Menu.Radio
               key={value}
@@ -739,7 +738,6 @@ function AudioGain() {
           className='vds-radio-group'
           value={options.selectedValue}
         >
-          {/* eslint-disable-next-line @typescript-eslint/unbound-method */}
           {options.map(({ value, select, label }) => (
             <Menu.Radio
               key={value}

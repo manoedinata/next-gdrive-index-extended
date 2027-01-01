@@ -85,14 +85,14 @@ const extensionsMap: Record<FileTypes, string[]> = {
  */
 const iconMap: Record<FileTypes | "unknown", keyof typeof icons> = {
   image: "Image",
-  audio: "Music",
+  audio: "FileMusic",
   video: "Video",
   markdown: "FileType",
   pdf: "FileText",
   document: "FileSpreadsheet",
   code: "Code",
   executable: "AppWindow",
-  text: "Text",
+  text: "FileText",
   manga: "BookText",
   unknown: "File",
 };
@@ -310,7 +310,7 @@ export const MediaPlayerIcons = {
     Accessibility: () => (
       <Icon
         hideWrapper
-        name='PersonStanding'
+        name='PersonArmsSpread'
         className='vds-icon mr-2 size-5'
       />
     ),

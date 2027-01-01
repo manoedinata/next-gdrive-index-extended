@@ -65,42 +65,51 @@ export default function FileActions() {
   const { isDesktop } = useResponsive();
 
   useEffect(() => {
-    if (!searchInput) {
-      setSearchLoading(true);
-      setDebouncedSearchInput("");
-      setSearchError("");
-      setSearchResults([]);
-      return;
-    }
-    const handler = setTimeout(() => {
-      setDebouncedSearchInput(searchInput);
-    }, 300);
+    const handler = setTimeout(
+      () => {
+        if (!searchInput) {
+          setSearchLoading(true);
+          setDebouncedSearchInput("");
+          setSearchError("");
+          setSearchResults([]);
+        } else {
+          setDebouncedSearchInput(searchInput);
+        }
+      },
+      searchInput ? 300 : 0,
+    );
 
     return () => {
       clearTimeout(handler);
     };
   }, [searchInput]);
+
   useEffect(() => {
     if (!debouncedSearchInput) return;
-    void onSearch();
+    let cancelled = false;
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const runSearch = async () => {
+      setSearchLoading(true);
+      try {
+        const results = await SearchFiles(debouncedSearchInput);
+        if (cancelled) return;
+        if (!results.success) throw new Error(results.error);
+        setSearchResults(results.data);
+      } catch (error) {
+        if (cancelled) return;
+        const e = error as Error;
+        console.error(`[Search Error] ${e.message}`);
+        setSearchError(e.message);
+      } finally {
+        if (!cancelled) setSearchLoading(false);
+      }
+    };
+
+    void runSearch();
+    return () => {
+      cancelled = true;
+    };
   }, [debouncedSearchInput]);
-
-  const onSearch = async () => {
-    setSearchLoading(true);
-    try {
-      const results = await SearchFiles(debouncedSearchInput);
-      if (!results.success) throw new Error(results.error);
-      setSearchResults(results.data);
-    } catch (error) {
-      const e = error as Error;
-      console.error(`[Search Error] ${e.message}`);
-      setSearchError(e.message);
-    } finally {
-      setSearchLoading(false);
-    }
-  };
 
   if (loading)
     <div className={cn("w-fit", "flex items-center justify-end gap-2")}>
@@ -229,7 +238,7 @@ export default function FileActions() {
                     />
                   ) : !searchResults.length ? (
                     <Status
-                      icon='Frown'
+                      icon='FaceSlightlyFrowning'
                       message="We couldn't find any results"
                     />
                   ) : (
@@ -404,7 +413,7 @@ export default function FileActions() {
                     />
                   ) : !searchResults.length ? (
                     <Status
-                      icon='Frown'
+                      icon='FaceSlightlyFrowning'
                       message="We couldn't find any results"
                     />
                   ) : (

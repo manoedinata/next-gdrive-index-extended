@@ -26,7 +26,7 @@ export default function PreviewPdf({ file }: Props) {
         <PageLoader message='Loading PDF...' />
       ) : error ? (
         <Status
-          icon='Frown'
+          icon='FaceSlightlyFrowning'
           message={error}
           destructive
         />

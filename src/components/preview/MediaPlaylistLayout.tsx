@@ -54,12 +54,19 @@ export default function MediaPlaylistLayout({
   useEffect(() => {
     if (!api) return;
 
-    setTotalIndex(api.scrollSnapList().length);
-    setCurrentIndex(api.selectedScrollSnap());
-
-    api.on("select", () => {
+    const handleSelect = () => {
+      setTotalIndex(api.scrollSnapList().length);
       setCurrentIndex(api.selectedScrollSnap());
-    });
+    };
+
+    queueMicrotask(handleSelect);
+    api.on("reInit", handleSelect);
+    api.on("select", handleSelect);
+
+    return () => {
+      api.off("reInit", handleSelect);
+      api.off("select", handleSelect);
+    };
   }, [api]);
 
   if (!uniquePlaylist.length) return null;

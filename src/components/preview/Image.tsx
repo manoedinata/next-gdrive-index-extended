@@ -27,7 +27,7 @@ export default function PreviewImage({ file }: Props) {
         <PageLoader message='Loading image...' />
       ) : error ? (
         <Status
-          icon='Frown'
+          icon='FaceSlightlyFrowning'
           message='Failed to load image'
         />
       ) : (

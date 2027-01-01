@@ -3,7 +3,7 @@
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import pkg from "~/../package.json";
 import { NO_LAYOUT_PATHS } from "~/constant";
@@ -48,10 +48,6 @@ export default function Navbar() {
 
   const [open, setOpen] = useState<boolean>(false);
   const [themeOpen, setThemeOpen] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (isDesktop) setOpen(false);
-  }, [isDesktop]);
 
   async function onClearPassword() {
     toast.loading("Clearing all saved password...", {
@@ -385,7 +381,7 @@ export default function Navbar() {
                   </Drawer>
 
                   <Drawer
-                    open={open}
+                    open={!isDesktop && open}
                     onOpenChange={setOpen}
                     shouldScaleBackground
                   >

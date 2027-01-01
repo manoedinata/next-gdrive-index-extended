@@ -1,16 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import { type SpecialComponents } from "react-markdown/lib/ast-to-react";
-import { type NormalComponents } from "react-markdown/lib/complex-types";
+import { useCallback, useRef, useState } from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import rehypePrism from "rehype-prism-plus";
 import rehypeRaw from "rehype-raw";
+import rehypeSlug from "rehype-slug";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
-import remarkSlug from "remark-slug";
 import remarkToc from "remark-toc";
 import { toast } from "sonner";
 
@@ -22,14 +20,10 @@ type Props = {
   content: string;
   view?: "markdown" | "raw";
   className?: string;
-  customComponents?: Partial<Omit<NormalComponents, keyof SpecialComponents> & SpecialComponents>;
+  customComponents?: Components;
 };
 export default function Markdown({ content, view, className, customComponents }: Props) {
-  const [viewState, setViewState] = useState<"markdown" | "raw">(view ?? "markdown");
-
-  useEffect(() => {
-    if (view) setViewState(view);
-  }, [view]);
+  const viewState = view ?? "markdown";
 
   return (
     <div
@@ -42,64 +36,65 @@ export default function Markdown({ content, view, className, customComponents }:
         </div>
       ) : (
         <div className={cn("markdown w-full rounded-lg")}>
-          <ReactMarkdown
-            className='prose w-full !max-w-none px-0 dark:prose-invert tablet:px-2'
-            disallowedElements={["script"]}
-            remarkPlugins={[remarkGfm, remarkMath, remarkSlug, remarkToc, remarkBreaks]}
-            rehypePlugins={[rehypeKatex, rehypeRaw, [rehypePrism, { ignoreMissing: true }]]}
-            components={{
-              img: ({ src, alt, className, ...props }) => {
-                return (
-                  <>
-                    <img
-                      src={src}
-                      alt={alt}
-                      className={cn("mx-auto max-w-screen-md cursor-pointer rounded-lg", className)}
-                      onClick={() => {
-                        window.open(src, "_blank");
-                      }}
+          <div className='prose w-full !max-w-none px-0 dark:prose-invert tablet:px-2'>
+            <ReactMarkdown
+              disallowedElements={["script"]}
+              remarkPlugins={[remarkGfm, remarkMath, remarkToc, remarkBreaks]}
+              rehypePlugins={[rehypeSlug, rehypeKatex, rehypeRaw, [rehypePrism, { ignoreMissing: true }]]}
+              components={{
+                img: ({ src, alt, className, ...props }) => {
+                  return (
+                    <>
+                      <img
+                        src={src}
+                        alt={alt}
+                        className={cn("mx-auto max-w-screen-md cursor-pointer rounded-lg", className)}
+                        onClick={() => {
+                          if (typeof src === "string") window.open(src, "_blank");
+                        }}
+                        {...props}
+                      />
+                      {alt && <figcaption className='mt-1 text-center text-sm text-muted-foreground'>{alt}</figcaption>}
+                    </>
+                  );
+                },
+                a: ({ href, target, rel, className, ...props }) => {
+                  if (!href) return null;
+                  const isRelative = href.startsWith("/");
+
+                  return (
+                    <a
+                      href={href}
+                      target={isRelative ? target : "_blank"}
+                      rel={isRelative ? rel : "noreferer"}
+                      className={cn("!whitespace-pre-wrap !break-words", className)}
                       {...props}
                     />
-                    {alt && <figcaption className='mt-1 text-center text-sm text-muted-foreground'>{alt}</figcaption>}
-                  </>
-                );
-              },
-              a: ({ href, target, rel, className, ...props }) => {
-                if (!href) return null;
-                const isRelative = href.startsWith("/");
-
-                return (
-                  <a
-                    href={href}
-                    target={isRelative ? target : "_blank"}
-                    rel={isRelative ? rel : "noreferer"}
-                    className={cn("!whitespace-pre-wrap !break-words", className)}
+                  );
+                },
+                p: ({ children, ...props }) => (
+                  <p
                     {...props}
-                  />
-                );
-              },
-              p: ({ children, ...props }) => (
-                <p
-                  {...props}
-                  className='paragraph text-pretty'
-                >
-                  {children}
-                </p>
-              ),
-              pre: PreComponent,
-              code: ({ inline: _inline, className, children, ...props }) => (
-                <code
-                  className={cn(`!whitespace-pre-wrap break-words font-mono !text-sm`, className)}
-                  {...props}
-                >
-                  {children}
-                </code>
-              ),
-              ...customComponents,
-            }}
-          >
-            {content}
-          </ReactMarkdown>
+                    className='paragraph text-pretty'
+                  >
+                    {children}
+                  </p>
+                ),
+                pre: PreComponent,
+                code: ({ className, children, ...props }) => (
+                  <code
+                    className={cn(`!whitespace-pre-wrap break-words font-mono !text-sm`, className)}
+                    {...props}
+                  >
+                    {children}
+                  </code>
+                ),
+                ...customComponents,
+              }}
+            >
+              {content}
+            </ReactMarkdown>
+          </div>
         </div>
       )}
     </div>
@@ -110,7 +105,7 @@ function PreComponent(props: React.HTMLAttributes<HTMLPreElement>) {
   const codeRef = useRef<HTMLPreElement | null>(null);
 
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
-  const copyTimeout = useRef<NodeJS.Timeout>();
+  const copyTimeout = useRef<NodeJS.Timeout | undefined>(undefined);
 
   const handleCopy = useCallback(async () => {
     if (!codeRef.current) return;

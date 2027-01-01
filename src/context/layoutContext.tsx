@@ -1,6 +1,8 @@
-import React, { createContext, useEffect, useState, useTransition } from "react";
+import React, { createContext, useSyncExternalStore, useTransition } from "react";
 
 export type TLayout = "grid" | "list";
+
+const layoutListeners = new Set<() => void>();
 
 const getLayoutFromLocalStorage = (): TLayout => {
   if (typeof window !== "undefined") {
@@ -10,6 +12,15 @@ const getLayoutFromLocalStorage = (): TLayout => {
     }
   }
   return "grid";
+};
+
+const subscribeLayout = (callback: () => void) => {
+  layoutListeners.add(callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    layoutListeners.delete(callback);
+    window.removeEventListener("storage", callback);
+  };
 };
 
 export type TLayoutContext = {
@@ -30,17 +41,13 @@ type TLayoutProvider = {
   children: React.ReactNode;
 };
 export const LayoutProvider = ({ children }: TLayoutProvider) => {
-  const [layout, setLayout] = useState<TLayout>("grid");
+  const layout = useSyncExternalStore<TLayout>(subscribeLayout, getLayoutFromLocalStorage, () => "grid");
   const [isPending, startTransition] = useTransition();
 
-  useEffect(() => {
-    setLayout(getLayoutFromLocalStorage());
-  }, []);
-
-  const onChangeLayout = (layout: TLayout) => {
+  const onChangeLayout = (nextLayout: TLayout) => {
     startTransition(() => {
-      setLayout(layout);
-      localStorage.setItem("layout", layout);
+      localStorage.setItem("layout", nextLayout);
+      layoutListeners.forEach((listener) => listener());
     });
   };
 

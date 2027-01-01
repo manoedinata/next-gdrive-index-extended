@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
   const headers = new Headers(req.headers);
   const cspHeader = `
@@ -36,7 +36,7 @@ export async function middleware(req: NextRequest) {
     return response;
   }
 
-  // Skip the middleware if the pathname is the root
+  // Skip the proxy if the pathname is the root
   if (pathname === "/") return response;
 
   // Get search params

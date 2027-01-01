@@ -1,7 +1,6 @@
 /* Version: ${pkg.version} */
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
 
 /* Shadcn/ui theme */
 @layer base {
@@ -115,7 +114,7 @@
   }
 
   div.preview * {
-    @apply !transition-none;
+    @apply transition-none!;
   }
 
   * {

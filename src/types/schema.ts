@@ -20,21 +20,21 @@ export const Schema_File = z.object({
   modifiedTime: z.string(),
   fileExtension: z.string().optional(),
   encryptedWebContentLink: z.string().optional().nullable(),
-  size: z.coerce.number().optional(),
+  size: z.coerce.number<number>().optional(),
   thumbnailLink: z.string().url().optional().nullable(),
   imageMediaMetadata: z
     .object({
-      width: z.coerce.number(),
-      height: z.coerce.number(),
-      rotation: z.coerce.number().optional(),
+      width: z.coerce.number<number>(),
+      height: z.coerce.number<number>(),
+      rotation: z.coerce.number<number>().optional(),
     })
     .optional()
     .nullable(),
   videoMediaMetadata: z
     .object({
-      width: z.coerce.number(),
-      height: z.coerce.number(),
-      durationMillis: z.coerce.number(),
+      width: z.coerce.number<number>(),
+      height: z.coerce.number<number>(),
+      durationMillis: z.coerce.number<number>(),
     })
     .optional()
     .nullable(),
@@ -93,15 +93,15 @@ export const Schema_v1_Config = z.object({
 const Schema_Config_API = z
   .object({
     rootFolder: z.string(),
-    isTeamDrive: z.coerce.boolean(),
+    isTeamDrive: z.coerce.boolean<boolean>(),
     sharedDrive: z.string().optional(),
     defaultQuery: z.array(z.string()),
     defaultField: z.string(),
     defaultOrder: z.string(),
-    itemsPerPage: z.coerce.number().positive(),
-    searchResult: z.coerce.number().positive(),
-    proxyThumbnail: z.coerce.boolean(),
-    streamMaxSize: z.coerce.number(),
+    itemsPerPage: z.coerce.number<number>().positive(),
+    searchResult: z.coerce.number<number>().positive(),
+    proxyThumbnail: z.coerce.boolean<boolean>(),
+    streamMaxSize: z.coerce.number<number>(),
 
     specialFile: z.object({
       password: z.string(),
@@ -110,9 +110,9 @@ const Schema_Config_API = z
     }),
     hiddenFiles: z.array(z.string()),
 
-    allowDownloadProtectedFile: z.coerce.boolean(),
-    temporaryTokenDuration: z.coerce.number().positive(),
-    maxFileSize: z.coerce.number(),
+    allowDownloadProtectedFile: z.coerce.boolean<boolean>(),
+    temporaryTokenDuration: z.coerce.number<number>().positive(),
+    maxFileSize: z.coerce.number<number>(),
   })
   .refine(
     (data) => {
@@ -176,7 +176,7 @@ export const Schema_Config_Site = z.object({
   robots: z.string().optional().default("noindex, nofollow"),
   twitterHandle: z.string().optional().default("@__mbaharip__"),
 
-  showFileExtension: z.coerce.boolean().optional().default(false),
+  showFileExtension: z.coerce.boolean<boolean>().optional().default(false),
 
   footer: z
     .array(
@@ -190,13 +190,13 @@ export const Schema_Config_Site = z.object({
     .or(z.enum(["s", "ms"]))
     .default("ms"),
 
-  privateIndex: z.coerce.boolean().optional().default(false),
-  breadcrumbMax: z.coerce.number(),
+  privateIndex: z.coerce.boolean<boolean>().optional().default(false),
+  breadcrumbMax: z.coerce.number<number>(),
 
   toaster: z
     .object({
       position: z.enum(["top-left", "top-right", "bottom-left", "bottom-right"]),
-      duration: z.coerce.number().positive(),
+      duration: z.coerce.number<number>().positive(),
     })
     .optional()
     .default({
@@ -209,7 +209,7 @@ export const Schema_Config_Site = z.object({
       icon: z.enum(Object.keys(icons) as [keyof typeof icons]),
       name: z.string(),
       href: z.string(),
-      external: z.coerce.boolean().optional().default(false),
+      external: z.coerce.boolean<boolean>().optional().default(false),
     }),
   ),
   supports: z.array(
@@ -222,8 +222,8 @@ export const Schema_Config_Site = z.object({
 
   previewSettings: z.object({
     manga: z.object({
-      maxSize: z.coerce.number().positive(),
-      maxItem: z.coerce.number().positive(),
+      maxSize: z.coerce.number<number>().positive(),
+      maxItem: z.coerce.number<number>().positive(),
     }),
   }),
 });
@@ -276,10 +276,10 @@ export const Schema_App_Configuration = z.object({
   api: Schema_Config_API.and(
     z.object({
       cache: z.object({
-        public: z.coerce.boolean(),
-        maxAge: z.coerce.number().min(0),
-        sMaxAge: z.coerce.number().min(0),
-        staleWhileRevalidate: z.coerce.boolean(),
+        public: z.coerce.boolean<boolean>(),
+        maxAge: z.coerce.number<number>().min(0),
+        sMaxAge: z.coerce.number<number>().min(0),
+        staleWhileRevalidate: z.coerce.boolean<boolean>(),
       }),
     }),
   ),

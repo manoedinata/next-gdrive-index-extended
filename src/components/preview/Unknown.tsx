@@ -12,7 +12,7 @@ export default function PreviewUnknown() {
 
   return (
     <Status
-      icon='Frown'
+      icon='FaceSlightlyFrowning'
       message='This file type is not supported for preview, try downloading the file instead.'
     />
   );

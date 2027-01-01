@@ -10,7 +10,7 @@ export default function NotFoundClient() {
   return (
     <div className='mx-auto flex h-full w-full max-w-screen-md flex-grow flex-col items-center justify-center gap-12'>
       <Status
-        icon='Frown'
+        icon='FaceSlightlyFrowning'
         message="Can't find the file or folder you're looking for"
       />
 

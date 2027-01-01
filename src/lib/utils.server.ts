@@ -1,6 +1,5 @@
 import { decodeBase64, decodeBase64url, encodeBase64, encodeBase64url } from "@oslojs/encoding";
-import { type GoogleAuth } from "google-auth-library";
-import { type JSONClient } from "google-auth-library/build/src/auth/googleauth";
+import { type JWT } from "google-auth-library";
 import { type drive_v3, google } from "googleapis";
 import "server-only";
 
@@ -80,7 +79,7 @@ export const base64Decode = <T = unknown>(encoded: string, type: B64Type = "url"
 };
 
 class GoogleDriveService {
-  private auth: GoogleAuth<JSONClient>;
+  private auth: JWT;
   public gdrive: drive_v3.Drive;
   public gdriveNoCache: drive_v3.Drive;
 
@@ -90,14 +89,9 @@ class GoogleDriveService {
     const parsedAuth = Schema_ServiceAccount.safeParse(JSON.parse(decodedB64));
     if (!parsedAuth.success) throw new Error("Failed to parse service account");
 
-    this.auth = new google.auth.GoogleAuth({
-      credentials: {
-        type: "service_account",
-        private_key: parsedAuth.data.private_key,
-        client_email: parsedAuth.data.client_email,
-        client_id: parsedAuth.data.client_id,
-      },
-      projectId: parsedAuth.data.project_id,
+    this.auth = new google.auth.JWT({
+      email: parsedAuth.data.client_email,
+      key: parsedAuth.data.private_key,
       scopes: ["https://www.googleapis.com/auth/drive"],
     });
     if (!this.auth) throw new Error("Failed to initialize Google Auth");

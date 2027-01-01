@@ -118,36 +118,30 @@ const ResponsiveDropdownMenuItem = (props: ResponsiveDropdownMenuItemProps) => {
   const { selected, onSelect, closeOnSelect, disabled, ...rest } = props;
   const { isDesktop } = useResponsive();
   const loading = useLoading();
-  const Wrapper = React.useCallback<React.FC<{ children: React.ReactNode }>>(
-    ({ children }) =>
-      closeOnSelect ? <DrawerClose asChild>{children}</DrawerClose> : <React.Fragment>{children}</React.Fragment>,
-    [closeOnSelect],
-  );
-
-  const Component = React.useMemo(
-    () =>
-      isDesktop ? (
-        <DropdownMenuItem
-          onSelect={onSelect}
-          disabled={disabled}
-          {...rest}
-        />
-      ) : (
-        <Wrapper>
-          <Button
-            variant={selected ? "secondary" : "outline"}
-            className='w-full'
-            disabled={selected ?? disabled}
-            onClick={onSelect}
-            {...rest}
-          />
-        </Wrapper>
-      ),
-    [isDesktop, onSelect, rest, Wrapper, selected, disabled],
-  );
 
   if (loading) return null;
-  return Component;
+
+  if (isDesktop) {
+    return (
+      <DropdownMenuItem
+        onSelect={onSelect}
+        disabled={disabled}
+        {...rest}
+      />
+    );
+  }
+
+  const button = (
+    <Button
+      variant={selected ? "secondary" : "outline"}
+      className='w-full'
+      disabled={selected ?? disabled}
+      onClick={onSelect}
+      {...rest}
+    />
+  );
+
+  return closeOnSelect ? <DrawerClose asChild>{button}</DrawerClose> : button;
 };
 const ResponsiveDropdownMenuSeparator = (props: ResponsiveDropdownSeparatorProps) => {
   const { ...rest } = props;

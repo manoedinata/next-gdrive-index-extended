@@ -92,7 +92,7 @@ export function pickFile({ accept, fileName, onLoad }: PickFileProps): void {
   fileInput.remove();
 }
 
-export const initialConfiguration: z.input<typeof Schema_App_Configuration> = {
+export const initialConfiguration: z.infer<typeof Schema_App_Configuration> = {
   version: config.version,
   environment: {
     ENCRYPTION_KEY: "",
@@ -170,7 +170,7 @@ import { BASE_URL, IS_DEV } from "~/constant";
 
 import { type Schema_Config } from "~/types/schema";
 
-const config: z.input<typeof Schema_Config> = {
+const config: z.infer<typeof Schema_Config> = {
   /**
    * If possible, please don't change this value
    * Even if you're creating a PR, just let me change it myself
@@ -515,13 +515,13 @@ export function parseVersion1Config(configuration: string) {
   if (!parsedJson.success) {
     return {
       message: "Failed to match the version 1 schema",
-      details: parsedJson.error.errors.map((error) => `[${error.path.join(".")}] ${error.message}`),
+      details: parsedJson.error.issues.map((error) => `[${error.path.join(".")}] ${error.message}`),
     };
   }
 
   const { data } = parsedJson;
 
-  const migratedData: z.input<typeof formSchema> = {
+  const migratedData: z.infer<typeof formSchema> = {
     version: data.version,
     api: {
       ...initialConfiguration.api,
@@ -566,7 +566,7 @@ export function parseVersion1Config(configuration: string) {
   if (!parsedData.success) {
     return {
       message: "Failed to migrate the old configuration to the new schema",
-      details: parsedData.error.errors.map((error) => `[${error.path.join(".")}] ${error.message}`),
+      details: parsedData.error.issues.map((error) => `[${error.path.join(".")}] ${error.message}`),
     };
   }
 
@@ -630,13 +630,13 @@ export function parseVersion2Config(configuration: string) {
     if (!parsedJson.success) {
       return {
         message: `Failed to match the schema for ${isLatest ? "latest" : "version 2.3 / below"} configuration`,
-        details: parsedJson.error.errors.map((error) => `[${error.path.join(".")}] ${error.message}`),
+        details: parsedJson.error.issues.map((error) => `[${error.path.join(".")}] ${error.message}`),
       };
     }
 
     const { data } = parsedJson;
 
-    const migratedData: z.input<typeof formSchema> = {
+    const migratedData: z.infer<typeof formSchema> = {
       version: data.version,
       api: {
         ...initialConfiguration.api,
@@ -662,7 +662,7 @@ export function parseVersion2Config(configuration: string) {
     if (!parsedData.success) {
       return {
         message: "Failed to migrate the old configuration to the new schema",
-        details: parsedData.error.errors.map((error) => `[${error.path.join(".")}] ${error.message}`),
+        details: parsedData.error.issues.map((error) => `[${error.path.join(".")}] ${error.message}`),
       };
     }
 
@@ -672,13 +672,13 @@ export function parseVersion2Config(configuration: string) {
     if (!parsedJson.success) {
       return {
         message: `Failed to match the schema for ${isLatest ? "latest" : "version 2.3 / below"} configuration`,
-        details: parsedJson.error.errors.map((error) => `[${error.path.join(".")}] ${error.message}`),
+        details: parsedJson.error.issues.map((error) => `[${error.path.join(".")}] ${error.message}`),
       };
     }
 
     const { data } = parsedJson;
 
-    const migratedData: z.input<typeof formSchema> = {
+    const migratedData: z.infer<typeof formSchema> = {
       version: data.version,
       api: {
         ...initialConfiguration.api,
@@ -704,7 +704,7 @@ export function parseVersion2Config(configuration: string) {
     if (!parsedData.success) {
       return {
         message: "Failed to migrate the old configuration to the new schema",
-        details: parsedData.error.errors.map((error) => `[${error.path.join(".")}] ${error.message}`),
+        details: parsedData.error.issues.map((error) => `[${error.path.join(".")}] ${error.message}`),
       };
     }
 
@@ -741,7 +741,7 @@ export function parseEnvironment(configuration: string): ConfigurationResponse<t
   if (!validated.success)
     return {
       message: "Failed to match the latest environment schema",
-      details: validated.error.errors.map((error) => `[${error.path.join(".")}] ${error.message}`),
+      details: validated.error.issues.map((error) => `[${error.path.join(".")}] ${error.message}`),
     };
 
   return validated.data;
