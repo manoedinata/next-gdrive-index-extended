@@ -4,4 +4,4 @@ const nextConfig = {
   pageExtensions: ["tsx", "ts"],
 };
 
-module.exports = nextConfig;
+export default nextConfig;
