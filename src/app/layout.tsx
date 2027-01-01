@@ -47,9 +47,10 @@ export const metadata: Metadata = {
   authors: config.siteConfig.siteAuthor
     ? {
         name: config.siteConfig.siteAuthor,
+        url: "https://github.com/manoedinata",
       }
     : undefined,
-  creator: "mbaharip",
+  creator: "manoedinata",
   icons: [
     {
       url: config.siteConfig.favIcon,

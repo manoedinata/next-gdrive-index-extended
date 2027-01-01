@@ -59,7 +59,7 @@ const content: Readonly<Record<GuideSection, string>> = {
 
 If you are new, you can follow along from the beginning. However, if you have previously deployed the project and wish to upgrade from v1 or v2.x, you can proceed directly to the [Migration Guide](#migration) section.
 
-You can also utilize the [next-gdrive-index configurator](/ngdi-internal/configurator) to generate configuration for your deployment!
+You can also utilize the [next-gdrive-index-extended configurator](/ngdi-internal/configurator) to generate configuration for your deployment!
 
 This guide assumes that you have a fundamental understanding of how to deploy a Next.js application on Vercel or other platforms.`,
   newUser: `For new user, this guide will provide step-by-step instructions on deploying the project to Vercel or similar services.
@@ -77,7 +77,7 @@ Before you begin, you'll need to have the following:
 As a first step, you'll need to fork and clone the repository to your GitHub account.
 
 **Forking the repository**
-- Click the **Fork** button or [click here](https://github.com/mbaharip/next-gdrive-index/fork)
+- Click the **Fork** button or [click here](https://github.com/manoedinata/next-gdrive-index-extended/fork)
 - Fill in the repository name, and description as you like
 
 **Cloning the repository**
@@ -222,7 +222,7 @@ After making sure everything is set, you can follow these steps to deploy the pr
 (Note: I'm using Vercel as the deployment platform, but other platforms should be similar)
 
 - Go to your deployment platform dashboard (e.g: [Vercel](https://vercel.com/))
-- Click on the **Add** button, then select your \`next-gdrive-index\` repository
+- Click on the **Add** button, then select your \`next-gdrive-index-extended\` repository
 - Wait for the build process to finish
 - Go to the project settings, and search for the **Environment Variables** section
 - Add each environment variable from the environment file to the key fields, and the value to the value fields
@@ -235,7 +235,7 @@ It should be similar to Vercel. (New Project > Select Repository > Wait for buil
 
 ### Done! 🎉
 
-Congratulations! You've successfully deployed your own instance of **next-gdrive-index**`,
+Congratulations! You've successfully deployed your own instance of **next-gdrive-index-extended**`,
   migration: `If you've deployed the project before and want to upgrade to the latest version, you can follow this guide to migrate the project.
 
 For v1, you need to refork the repository to get the latest changes.
@@ -492,7 +492,7 @@ export default function DeployPage() {
           />
           {/* <iframe
             src='https://www.youtube-nocookie.com/embed/Wt-w5zWyOlk?si=z6j1Htb_YsaLswGW'
-            title='next-gdrive-index deployment guide'
+            title='next-gdrive-index-extended deployment guide'
             allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
             referrerPolicy='strict-origin-when-cross-origin'
             className='aspect-video h-full w-full max-w-[640px] rounded-lg'

@@ -133,20 +133,17 @@ export const initialConfiguration: z.infer<typeof Schema_App_Configuration> = {
   site: {
     guideButton: false,
 
-    siteName: "next-gdrive-index",
+    siteName: "next-gdrive-index-extended",
     siteNameTemplate: "%s - %t",
     siteDescription: "A simple file browser for Google Drive",
     siteIcon: "/logo.svg",
-    siteAuthor: "mbaharip",
+    siteAuthor: "manoedinata",
     favIcon: "/favicon.png",
 
     robots: "noindex, nofollow",
     twitterHandle: "@mbaharip_",
     showFileExtension: true,
-    footer: [
-      { value: "{{ poweredBy }}" },
-      { value: "Made with ❤️ by [**{{ author }}**](https://github.com/mbaharip)" },
-    ],
+    footer: [{ value: "{{ poweredBy }}" }],
     experimental_pageLoadTime: false,
     privateIndex: false,
     breadcrumbMax: 3,
@@ -440,7 +437,7 @@ const config: z.infer<typeof Schema_Config> = {
      * Template:
      * - {{ year }} will be replaced with the current year
      * - {{ repository }} will be replaced with the original repository link
-     * - {{ poweredBy }} will be replaced with "Powered by next-gdrive-index", linked to the repository
+     * - {{ poweredBy }} will be replaced with "Powered by next-gdrive-index-extended", linked to the repository
      * - {{ author }} will be replaced with author from siteAuthor config above (If it's not set, it will be set to mbaharip)
      * - {{ version }} will be replaced with the current version
      * - {{ siteName }} will be replaced with the siteName config above

@@ -17,13 +17,13 @@ export function formatFooterContent(
   const data = siteConfig ?? config.siteConfig;
   const formatMap = {
     year: new Date().getFullYear().toString(),
-    repository: "[Source Code](https://github.com/mbaharip/next-gdrive-index)",
-    poweredBy: `Powered by [next-gdrive-index v${config.version}](https://github.com/mbaharip/next-gdrive-index)`,
-    author: data.siteAuthor ?? "mbaharip",
+    repository: "[Source Code](https://github.com/manoedinata/next-gdrive-index-extended)",
+    poweredBy: `Powered by [next-gdrive-index-extended v${config.version}](https://github.com/manoedinata/next-gdrive-index-extended)`,
+    author: data.siteAuthor ?? "manoedinata",
     version: config.version ?? "0.0.0",
-    siteName: data.siteName ?? "next-gdrive-index",
+    siteName: data.siteName ?? "next-gdrive-index-extended",
     handle: data.twitterHandle ?? "@__mbaharip__",
-    creator: "mbaharip",
+    creator: "manoedinata",
   };
 
   return text

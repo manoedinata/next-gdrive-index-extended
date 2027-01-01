@@ -171,11 +171,11 @@ const config: z.infer<typeof Schema_Config> = {
      *
      * You can set it to undefined if you don't want to use it
      */
-    siteName: "next-gdrive-index",
+    siteName: "next-gdrive-index-extended",
     siteNameTemplate: "%s - %t",
     siteDescription: "A simple file browser for Google Drive",
     siteIcon: "/logo.svg",
-    siteAuthor: "mbaharip",
+    siteAuthor: "manoedinata",
     favIcon: "/favicon.png",
     /**
      * Next.js Metadata robots object
@@ -206,17 +206,14 @@ const config: z.infer<typeof Schema_Config> = {
      * Template:
      * - {{ year }} will be replaced with the current year
      * - {{ repository }} will be replaced with the original repository link
-     * - {{ poweredBy }} will be replaced with "Powered by next-gdrive-index", linked to the repository
+     * - {{ poweredBy }} will be replaced with "Powered by next-gdrive-index-extended", linked to the repository
      * - {{ author }} will be replaced with author from siteAuthor config above (If it's not set, it will be set to mbaharip)
      * - {{ version }} will be replaced with the current version
      * - {{ siteName }} will be replaced with the siteName config above
      * - {{ handle }} will be replaced with the twitter handle from twitterHandle config above
      * - {{ creator }} will be replaced with mbaharip if you want to credit me
      */
-    footer: [
-      { value: "{{ poweredBy }}" },
-      { value: "Made with ❤️ by [**{{ author }}**](https://github.com/mbaharip)" },
-    ],
+    footer: [{ value: "{{ poweredBy }}" }],
     /**
      * Add page load time on the footer
      * If you don't want to use it, you can set it to false
@@ -262,19 +259,19 @@ const config: z.infer<typeof Schema_Config> = {
       {
         icon: "FileText",
         name: "Documentation",
-        href: "https://github.com/mbahArip/next-gdrive-index/wiki",
+        href: "https://github.com/manoedinata/next-gdrive-index-extended",
         external: true,
       },
       {
         icon: "GitBranch",
         name: "Github",
-        href: "https://www.github.com/mbaharip",
+        href: "https://github.com/manoedinata",
         external: true,
       },
       {
         icon: "Mail",
         name: "Contact",
-        href: "mailto:support@mbaharip.com",
+        href: "mailto:hen@ndraa.id",
         external: false,
       },
     ],
@@ -290,19 +287,9 @@ const config: z.infer<typeof Schema_Config> = {
      */
     supports: [
       {
-        name: "Paypal",
-        currency: "USD",
-        href: "https://paypal.me/mbaharip",
-      },
-      {
-        name: "Ko-fi",
-        currency: "USD",
-        href: "https://ko-fi.com/mbaharip",
-      },
-      {
         name: "Saweria",
         currency: "IDR",
-        href: "https://saweria.co/mbaharip",
+        href: "https://saweria.co/manoedinata",
       },
     ],
 

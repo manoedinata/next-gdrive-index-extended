@@ -170,7 +170,7 @@ export default function SiteForm({ form, onResetField }: FormProps) {
         <div className='col-span-full rounded-lg border p-4 shadow'>
           <span className='w-full text-center text-base font-semibold'>
             {(form.watch("site.siteNameTemplate") ?? "No template")
-              .replace("%t", form.watch("site.siteName") ?? "next-gdrive-index")
+              .replace("%t", form.watch("site.siteName") ?? "next-gdrive-index-extended")
               .replace("%s", "Page Title Goes Here")}
           </span>
         </div>
@@ -215,7 +215,7 @@ export default function SiteForm({ form, onResetField }: FormProps) {
               </FormLabel>
               <FormControl>
                 <Input
-                  placeholder='mbaharip'
+                  placeholder='manoedinata'
                   {...field}
                 />
               </FormControl>
@@ -239,7 +239,7 @@ export default function SiteForm({ form, onResetField }: FormProps) {
               </FormLabel>
               <FormControl>
                 <Input
-                  placeholder='mbaharip'
+                  placeholder='manoedinata'
                   {...field}
                 />
               </FormControl>
@@ -710,7 +710,7 @@ function FooterField({ form, onResetField }: FormProps) {
       },
       {
         code: "poweredBy",
-        description: 'Show "Powered by next-gdrive-index", linked to the repository',
+        description: 'Show "Powered by next-gdrive-index-extended", linked to the repository',
       },
       {
         code: "year",
@@ -718,11 +718,11 @@ function FooterField({ form, onResetField }: FormProps) {
       },
       {
         code: "repository",
-        description: "Original repository (mbaharip/next-gdrive-index)",
+        description: "Repository (manoedinata/next-gdrive-index-extended)",
       },
       {
         code: "creator",
-        description: "mbaharip, the creator of next-gdrive-index",
+        description: "manoedinata, the maintainer of next-gdrive-index-extended",
       },
       {
         code: "author",

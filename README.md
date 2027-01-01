@@ -41,7 +41,7 @@
 
 ## What is this?
 
-`next-gdrive-index` is a Google Drive directory index.
+`next-gdrive-index-extended` is a Google Drive directory index.
 The aim of this project is to simplify the process of sharing files using Google Drive, and also add some features that _I think_ is useful when sharing a files.
 
 This project are **HEAVILY INSPIRED** by [onedrive-vercel-index](https://github.com/spencerwooo/onedrive-vercel-index) by [SpencerWooo](https://github.com/spencerwooo).
@@ -155,8 +155,8 @@ It might need a database, but idk if I can implement it without the need of data
 ## Running on Local
 
 - **Clone the repository**
-  `git clone https://github.com/mbaharip/next-gdrive-index.git`
-  `cd next-gdrive-index`
+  `git clone https://github.com/manoedinata/next-gdrive-index-extended.git`
+  `cd next-gdrive-index-extended`
 - **Install required dependencies**
   `npm install`
   `yarn install`
@@ -186,9 +186,7 @@ Want to add new feature or improve the existing one? or you find a bug and fixed
 
 If you think I deserve it, you can support me by:
 
-- [Paypal (USD)](https://paypal.me/mbaharip)
-- [Ko-fi (USD)](https://ko-fi.com/mbaharip)
-- [Saweria (IDR)](https://saweria.co/mbaharip)
+- [Saweria (IDR)](https://saweria.co/manoedinata)
 
 ## License
 
